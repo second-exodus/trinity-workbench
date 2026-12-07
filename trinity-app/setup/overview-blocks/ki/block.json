@@ -1,0 +1,10 @@
+{
+  "title": "What it gets",
+  "kind": "usage",
+  "span": 12,
+  "needs": ["ki"],
+  "triggers": {
+    "widget": { "hook": "open", "condition": null },
+    "page": { "hook": "open", "condition": null }
+  }
+}

@@ -1,0 +1,174 @@
+# Test Context — {{PROJECT_NAME}}
+
+> **About this file:** your AI assistant reads it as its rulebook whenever it tests this project.
+> There are no tools to run yourself — you simply tell the assistant what you want:
+> **`start`** works through the to-do board, **`write tests for <feature>`** adds tests,
+> **`status`** shows where things stand, and **`tests are breaking`** repairs tests after a change.
+> First time here? Start with **`README.md`**, which explains it all in plain words.
+
+## The project in brief
+
+| | |
+|---|---|
+| Frontend | {{FRONTEND_STACK}} |
+| Backend API | {{BACKEND_API_BASE}} |
+| Test framework | {{TEST_FRAMEWORK}} |
+
+## Where things live
+
+```
+{{PRODUCT_REPO_NAME}}/                the product repository
+└─ {{TEST_DIR}}/                      the test project — the AI assistant works in here
+   ├─ .workbench/                     skills and settings, rebuilt from trinity-brain
+   ├─ .trinity/trinity-app/           the program itself (engine, ui, setup); an update replaces it, so do not
+   │                                  edit it — adapt a shipped puzzle through Trinity, which keeps your copy in trinity-brain/
+   │  └─ engine/                      init-project.js · scan-coverage.js · sync-skills.js
+   ├─ trinity-brain/                  the library (Brain); committed, kept across updates
+   │  ├─ rules/                       rule sets
+   │  ├─ skills/                      Trinity's skills and your own
+   │  ├─ agents/
+   │  ├─ conventions/                 auth, selectors, quality rules
+   │  └─ templates/                   your templates: modules, documents, task types
+   └─ trinity-memory/                 what the project remembers (Memory)
+      ├─ modules/                     a folder per module (Memory › Module)
+      │  └─ [module]/MODULE.md        description, fields, requirements
+      │     └─ [sub-module]/MODULE.md
+      ├─ project/
+      │  ├─ config.json               project settings
+      │  └─ tasks/                    the kanban board
+      │     ├─ taskboard.md           index, generated automatically
+      │     └─ planned/ · doing/ · done/
+      └─ skill-output/                logs of skill runs
+```
+
+## Getting going
+
+Say **"start"**. The assistant looks into `trinity-memory/project/tasks/`, lists what is still open
+and works through it.
+
+## Skills you can call
+
+| Skill | Say | Use it to |
+|-------|-----|-----------|
+| `trinity-install` | "setup" | set up a new project (one time) |
+| `trinity-work-session` | "start session", "good morning" | pull from git, get an overview, open the dashboard |
+| `trinity-begin` | "start" | read the taskboard, plan, and work through all of it |
+| `trinity-new-task <id>` | "task <id>", "work on <id>" | concentrate on one task only |
+| `trinity-orchestrate-testing` | "orchestrate..." | run the whole cycle for a new feature |
+| `trinity-analyze-project` | "analyze..." | understand an app or feature and write the module's requirements (MODULE.md) |
+| `trinity-analyze-tests` | "review tests" | judge the quality of existing tests |
+| `trinity-generate-tests` | "write tests for..." | create tests for one feature |
+| `trinity-self-heal-tests` | "tests are breaking" | fix selectors after the UI changed |
+| `trinity-coverage-gap` | "coverage", "what is not tested" | find modules with no tests or too few |
+| `trinity-feedback-loop` | (runs from a hook) | a test red twice or more in a row → a fix task is planned automatically |
+| `trinity-refresh` | "sync", "push" | commit and push |
+
+### A new test requirement
+
+- Add a task file: `trinity-memory/project/tasks/planned/YYYY-MM-DD_<name>.md`.
+- Say "start" — the assistant picks it up and does it.
+- Once it is done, create or update `trinity-memory/modules/[module]/overview.md`.
+
+## Tasks on the kanban board
+
+> **Flows take precedence:** when this file contains a section "Aufgaben und Abläufe" further
+> down, that section replaces the planned/doing/done rules given here. Tasks then sit in numbered
+> step folders and are moved only with `node trinity.js task move`.
+
+Layout:
+
+```
+trinity-memory/project/tasks/      (the board)
+├─ taskboard.md                 index, generated — never edit it by hand
+├─ planned/YYYY-MM-DD_<name>.md
+├─ doing/YYYY-MM-DD_<name>.md
+└─ done/YYYY-MM-DD_<name>.md
+```
+
+### What a task file looks like
+
+```markdown
+---
+id: <slug>
+skill: trinity-generate-tests          # optional: the skill that does the work
+status: planned            # later doing, then done
+---
+# <Title of the task>
+
+## Idea
+The reason for the task: the first thought, the context or what triggered it.
+
+## Goal
+The result the task should bring.
+
+## Progress
+- [ ] a-create.spec.ts (create)
+- [ ] b-edit.spec.ts (edit)
+- [ ] c-delete.spec.ts (delete)
+
+## Log
+- YYYY-MM-DD HH:MM started work
+```
+
+### The generated taskboard.md
+
+```markdown
+# Taskboard
+Generated: 2026-05-14
+
+## Doing
+- [~] [clerk-once](doing/2026-05-12_clerk-once.md) — trinity-generate-tests
+
+## Planned
+- [ ] [clerk-periodic](planned/2026-05-14_clerk-periodic.md)
+
+## Done
+- [x] [jobs-list](done/2026-04-30_jobs-list.md)
+```
+
+### Rules that always apply
+
+| Moment | What to do |
+|--------|------------|
+| Session begins | `git pull` so the taskboard is current. Work in `doing/` comes **before** anything in `planned/`. |
+| A task begins | Move its file `planned/` → `doing/`, set `status: doing`, add a log line. Regenerate `taskboard.md`. Then `git add trinity-memory/project/tasks/ && git commit -m "task: start <id>"`. |
+| A task ends | Allowed **only** when the file exists, the tests were run and they are **green**. Move the file `doing/` → `done/`, set `status: done`, tick off the progress list. Regenerate `taskboard.md`. Then `git add trinity-memory/project/tasks/ && git commit -m "task: done <id>"`. |
+| Every status change | Commit and push it straight away — one change at a time, never several together. |
+
+## Naming: module or task?
+
+- A **module** is a top-level functional area and the name of its folder in `trinity-memory/modules/`.
+  Keep it short and without sub-feature: `clerk`, `configuration`, `jobs`, `quarantine` →
+  `trinity-memory/modules/clerk/MODULE.md` (a sub-module: `modules/clerk/<sub>/MODULE.md`).
+- A **task** is one concrete piece of work inside a module and the name of its file in `tasks/`.
+  It names the sub-feature: `clerk-once`, `clerk-periodic`, `clerk-delegation` →
+  `trinity-memory/project/tasks/planned/YYYY-MM-DD_clerk-once.md`.
+
+One module can have many tasks; its requirements are always kept in the module's `MODULE.md`.
+
+## Requirements (trinity-memory/modules/[module]/MODULE.md)
+
+**Before any test is written for a module**, look for its requirements: the table under
+`## Anforderungen` in its `MODULE.md` (in older projects a `spec.md` in the module folder).
+
+- They exist → they are binding; test what they list and nothing else.
+- They do not exist → ask whether they should be written first.
+
+They decide the scope (which scenarios are tested and which are not), the priorities (P1/P2/P3),
+module-specific anti-patterns, test data and notes. When a module has requirements, its task
+files are derived from them.
+
+## Not allowed
+
+- Credentials written into code — they always come from `process.env`
+- `test.only()` left in without a `// TODO` comment
+- Printing or committing values from `.env`
+- Editing `taskboard.md` by hand (it is generated)
+- Changing `playwright.config.ts` unless explicitly told to
+
+## Commands
+
+```bash
+# refresh coverage and the taskboard
+node trinity-app/engine/scan-coverage.js
+```

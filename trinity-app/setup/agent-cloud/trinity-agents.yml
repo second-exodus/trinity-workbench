@@ -1,0 +1,115 @@
+# Trinity-Agents: agent runs on GitHub Actions ("Läuft auf: GitHub Actions" in the Trinity workbench).
+# Started from the workbench (workflow_dispatch) or by the schedules below. Each run writes its files as the
+# artifact "trinity-run"; the workbench fetches them and makes a branch from diff.patch — nothing is pushed here.
+#
+# Written by Trinity from trinity-app/setup/agent-cloud/trinity-agents.yml; Trinity commits it, you push it.
+# Secrets: only those that Memory › Secrets lets GitHub use (below under "env"); the AI either from the
+# Team-Topf of the internal (OIDC, no secret here) or from the agent's own key.
+name: Trinity-Agents
+run-name: ${{ inputs.agent || 'Zeitplan' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent:
+        description: Agent
+        required: true
+      def:
+        description: The agent's definition (base64, from the workbench)
+        required: false
+        default: ''
+      trigger:
+        required: false
+        default: manual
+      test:
+        required: false
+        default: 'false'
+      input:
+        description: What started it (JSON)
+        required: false
+        default: ''
+      ki:
+        description: pool = Team-Topf (OIDC); empty = own key
+        required: false
+        default: ''
+      platform:
+        required: false
+        default: ''
+      project:
+        required: false
+        default: ''
+      engine:
+        description: Trinity engine (repo:<path> or <git url>@<commit>)
+        required: false
+        default: '{{ENGINE}}'
+      package:
+        description: The AI program (npm)
+        required: false
+        default: '@anthropic-ai/claude-code'
+{{SCHEDULE}}
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: trinity-agents-${{ inputs.agent || github.event.schedule }}
+  cancel-in-progress: false
+
+jobs:
+  lauf:
+    runs-on: {{RUNS_ON}}
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Trinity
+        env:
+          ENGINE: ${{ inputs.engine || '{{ENGINE}}' }}
+          TRINITY_ENGINE_TOKEN: ${{ secrets.TRINITY_ENGINE_TOKEN }}
+        run: |
+          case "$ENGINE" in
+            repo:*) app="$GITHUB_WORKSPACE/${ENGINE#repo:}" ;;
+            *) url="${ENGINE%@*}"; ref="${ENGINE##*@}"
+               if [ -n "$TRINITY_ENGINE_TOKEN" ]; then url="$(printf '%s' "$url" | sed "s#^https://#https://x-access-token:${TRINITY_ENGINE_TOKEN}@#")"; fi
+               git init -q "$RUNNER_TEMP/trinity" && git -C "$RUNNER_TEMP/trinity" fetch -q --depth 1 "$url" "$ref" && git -C "$RUNNER_TEMP/trinity" checkout -q FETCH_HEAD
+               app="$RUNNER_TEMP/trinity/trinity-app" ;;
+          esac
+          (cd "$app" && npm ci --omit=optional --no-audit --no-fund)
+          echo "TRINITY_APP=$app" >> "$GITHUB_ENV"
+
+      - name: AI program
+        env:
+          PKG: ${{ inputs.package || '@anthropic-ai/claude-code' }}
+        run: npm install -g "$PKG"
+
+      - name: Lauf
+        env:
+          TRINITY_PLACE: github
+          TRINITY_REPO_DIR: ${{ github.workspace }}
+          TRINITY_OUT: ${{ runner.temp }}/trinity-run
+          TRINITY_AGENT: ${{ inputs.agent }}
+          TRINITY_DEF: ${{ inputs.def }}
+          TRINITY_TRIGGER: ${{ inputs.trigger || 'schedule' }}
+          TRINITY_TEST: ${{ inputs.test }}
+          TRINITY_INPUT: ${{ inputs.input }}
+          TRINITY_KI: ${{ inputs.ki }}
+          TRINITY_PLATFORM: ${{ inputs.platform }}
+          TRINITY_PROJECT: ${{ inputs.project }}
+          TRINITY_CRON: ${{ github.event.schedule }}
+          TRINITY_SCHEDULES: '{{SCHEDULES_JSON}}'
+          TRINITY_AUDIENCE: '{{AUDIENCE}}'
+{{SECRETS_ENV}}
+        run: node "$TRINITY_APP/engine/agent-cloud-job.js"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trinity-run
+          path: ${{ runner.temp }}/trinity-run
+          retention-days: 7

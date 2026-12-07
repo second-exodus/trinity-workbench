@@ -1,0 +1,16 @@
+{
+  "locked": [
+    {
+      "id": "personalabrechnung",
+      "name": "Personalabrechnung",
+      "sentence": "Lohn, Gehalt und Reisekosten – nur das Team sieht hinein.",
+      "join": "request"
+    },
+    {
+      "id": "preisfindung",
+      "name": "Preisfindung",
+      "sentence": "Wie Angebote kalkuliert werden.",
+      "join": "open"
+    }
+  ]
+}

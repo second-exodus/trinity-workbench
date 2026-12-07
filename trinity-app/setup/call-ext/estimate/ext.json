@@ -1,0 +1,8 @@
+{
+  "title": "Estimate",
+  "sentence": "Cards 1 2 3 5 8 13 ?, hidden until everyone has picked or someone reveals them.",
+  "place": ["side", "stage"],
+  "may": ["people", "send"],
+  "hosts": [],
+  "author": "Trinity"
+}

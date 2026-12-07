@@ -1,0 +1,12 @@
+# {{name}}
+
+> {{desc}}
+
+## 主要ファイル
+
+- README.md: エントリーポイント
+- docs/: ドキュメント
+
+## AI向けメモ
+
+- ドメイン用語: docs/GLOSSARY.md

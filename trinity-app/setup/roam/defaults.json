@@ -1,0 +1,14 @@
+{
+  "browsers": {
+    "win32": [
+      "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe",
+      "%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe",
+      "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe",
+      "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe"
+    ]
+  },
+  "title": "Trinity frei",
+  "size": { "w": 260, "h": 320 },
+  "margin": 24,
+  "script": "window.ps1"
+}

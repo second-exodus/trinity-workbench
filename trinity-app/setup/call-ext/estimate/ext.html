@@ -1,0 +1,64 @@
+<style>
+  .s { display: grid; gap: .9em; }
+  .s-cards { display: flex; flex-wrap: wrap; gap: .5em; }
+  .s-card { width: 3.2em; height: 4.4em; display: grid; place-items: center; font: 600 1.1em var(--font-display); border: 1px solid var(--line); border-radius: calc(var(--radius) * .6); background: var(--bg); color: var(--text); cursor: pointer; }
+  .s-card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .s-who { display: grid; gap: .35em; }
+  .s-p { display: flex; justify-content: space-between; gap: .6em; padding: .4em .6em; border: 1px solid var(--line); border-radius: calc(var(--radius) * .6); }
+  .s-p b { font-family: var(--font-mono); }
+  .s-row { display: flex; gap: .5em; flex-wrap: wrap; align-items: center; }
+</style>
+<div class="s" id="s"></div>
+<script>
+(function () {
+  var CARDS = ['1', '2', '3', '5', '8', '13', '?'];
+  var T = {
+    pick: { de: 'Deine Karte', en: 'Your card' }, show: { de: 'Aufdecken', en: 'Reveal' }, again: { de: 'Neue Runde', en: 'New round' },
+    hidden: { de: 'verdeckt', en: 'hidden' }, waits: { de: 'wählt noch', en: 'still picking' }, avg: { de: 'Mitte: {v}', en: 'Median: {v}' }, topic: { de: 'Worum geht es? (frei)', en: 'What is it about? (optional)' }
+  };
+  var c = trinity.call, box = document.getElementById('s');
+  // one card per person (newest wins); the round and "revealed" go with the newest round
+  var st = c.state || { round: 1, shown: false, topic: '', cards: {}, at: 0 };
+  function merge(a, b) {
+    if (!b) return a;
+    if (b.round !== a.round) return b.round > a.round ? b : a;
+    var m = Object.assign({}, (b.at || 0) > (a.at || 0) ? b : a), cards = Object.assign({}, a.cards);
+    Object.keys(b.cards || {}).forEach(function (k) { if (!cards[k] || b.cards[k].at > cards[k].at) cards[k] = b.cards[k]; });
+    m.cards = cards; m.shown = a.shown || b.shown; return m;
+  }
+  function send() { st.at = Date.now(); c.send(st, { keep: true }); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function draw() {
+    box.textContent = '';
+    var people = c.people().length ? c.people() : [{ id: c.me, name: '' }];
+    var all = people.every(function (p) { return st.cards[p.id]; });
+    var shown = st.shown || all;
+    var topic = el('input', 'inp'); topic.placeholder = trinity.text(T.topic); topic.value = st.topic || ''; topic.setAttribute('aria-label', trinity.text(T.topic));
+    topic.onchange = function () { st.topic = topic.value.slice(0, 120); send(); };
+    box.append(topic, el('small', 't-hint', trinity.text(T.pick)));
+    var row = el('div', 's-cards'), mine = st.cards[c.me] && st.cards[c.me].v;
+    CARDS.forEach(function (v) {
+      var b = el('button', 's-card' + (mine === v ? ' on' : ''), v); b.type = 'button'; b.setAttribute('aria-pressed', String(mine === v));
+      b.onclick = function () { st.cards[c.me] = { v: v, at: Date.now() }; send(); draw(); };
+      row.append(b);
+    });
+    box.append(row);
+    var who = el('div', 's-who'), nums = [];
+    people.forEach(function (p) {
+      var x = st.cards[p.id], r = el('div', 's-p');
+      r.append(el('span', '', p.name || '–'), el('b', '', x ? (shown ? x.v : trinity.text(T.hidden)) : trinity.text(T.waits)));
+      if (x && shown && x.v !== '?') nums.push(+x.v);
+      who.append(r);
+    });
+    box.append(who);
+    var r2 = el('div', 's-row');
+    if (shown && nums.length) { nums.sort(function (a, b) { return a - b; }); r2.append(el('span', 't-strong', trinity.text(T.avg).replace('{v}', nums[Math.floor((nums.length - 1) / 2)]))); }
+    if (!shown) { var s = el('button', 'btn primary', trinity.text(T.show)); s.type = 'button'; s.onclick = function () { st.shown = true; send(); draw(); }; r2.append(s); }
+    var n = el('button', 'btn', trinity.text(T.again)); n.type = 'button'; n.onclick = function () { st = { round: st.round + 1, shown: false, topic: '', cards: {}, at: 0 }; send(); draw(); }; r2.append(n);
+    box.append(r2);
+  }
+  c.on('data', function (v) { if (v && v.cards) { st = merge(st, v); draw(); } });
+  c.on('people', draw);
+  draw();
+})();
+</script>

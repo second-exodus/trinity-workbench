@@ -1,0 +1,12 @@
+{
+  "title": "YouTube",
+  "sentence": "A YouTube video in the chat, optionally from a given second. video = the video ID or the video's address.",
+  "inputs": [
+    { "key": "video", "type": "text", "required": true, "hint": "Video ID or https://www.youtube.com/watch?v=…" },
+    { "key": "start", "type": "number", "hint": "Second to start from" },
+    { "key": "titel", "type": "text" }
+  ],
+  "example": { "video": "aqz-KE-bpKQ", "start": 30, "titel": "Big Buck Bunny" },
+  "hosts": ["youtube-nocookie.com"],
+  "may": ["fullscreen", "sound"]
+}

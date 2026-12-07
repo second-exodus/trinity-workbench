@@ -1,0 +1,176 @@
+[
+  {
+    "id": "security",
+    "nameKey": "ar.start.sicherheit",
+    "blueprint": "security-software",
+    "puzzles": [
+      {
+        "kind": "hooks",
+        "id": "stop-dangerous-commands"
+      },
+      {
+        "kind": "hooks",
+        "id": "protect-important-files"
+      },
+      {
+        "kind": "hooks",
+        "id": "env-not-read"
+      },
+      {
+        "kind": "hooks",
+        "id": "env-not-in-the-shell"
+      },
+      {
+        "kind": "rules",
+        "id": "secret-store"
+      },
+      {
+        "kind": "hooks",
+        "id": "secret-scan"
+      },
+      {
+        "kind": "skills",
+        "id": "trinity-check-packages"
+      }
+    ],
+    "met": {
+      "dangerous-commands/stop-destructive": "hooks/stop-dangerous-commands",
+      "dangerous-commands/no-skip": "hooks/stop-dangerous-commands",
+      "secrets/no-env": "hooks/env-not-read",
+      "secrets/secret-store": "rules/secret-store",
+      "secrets/secret-scan": "hooks/secret-scan",
+      "dependencies/check-new": "skills/trinity-check-packages"
+    }
+  },
+  {
+    "id": "git",
+    "nameKey": "ar.start.git",
+    "blueprint": "git-team",
+    "puzzles": [
+      {
+        "kind": "skills",
+        "id": "trinity-refresh"
+      },
+      {
+        "kind": "rules",
+        "id": "commit-format"
+      },
+      {
+        "kind": "rules",
+        "id": "small-steps"
+      },
+      {
+        "kind": "hooks",
+        "id": "commit-message-check"
+      },
+      {
+        "kind": "hooks",
+        "id": "commit-checks"
+      }
+    ],
+    "met": {
+      "commits/message-format": "rules/commit-format",
+      "pushing/small-steps": "rules/small-steps",
+      "commits/message-check": "hooks/commit-message-check",
+      "commits/pre-commit": "hooks/commit-checks"
+    }
+  },
+  {
+    "id": "plan-build",
+    "nameKey": "ar.start.planen-bauen",
+    "puzzles": [
+      {
+        "kind": "skills",
+        "id": "trinity-work-session"
+      },
+      {
+        "kind": "skills",
+        "id": "trinity-begin"
+      },
+      {
+        "kind": "skills",
+        "id": "trinity-new-task"
+      },
+      {
+        "kind": "skills",
+        "id": "trinity-spec-first"
+      }
+    ]
+  },
+  {
+    "id": "check",
+    "nameKey": "ar.start.pruefen",
+    "puzzles": [
+      {
+        "kind": "skills",
+        "id": "trinity-baseline"
+      },
+      {
+        "kind": "hooks",
+        "id": "test-after-change"
+      },
+      {
+        "kind": "hooks",
+        "id": "feedback-loop"
+      }
+    ]
+  },
+  {
+    "id": "docs",
+    "nameKey": "ar.start.doku",
+    "puzzles": [
+      {
+        "kind": "agents",
+        "id": "trinity-doc-writer"
+      },
+      {
+        "kind": "agents",
+        "id": "trinity-conventions-reader"
+      },
+      {
+        "kind": "skills",
+        "id": "trinity-import"
+      }
+    ]
+  },
+  {
+    "id": "memory",
+    "nameKey": "ar.start.gedaechtnis",
+    "puzzles": [
+      {
+        "kind": "hooks",
+        "id": "tasks-at-start"
+      },
+      {
+        "kind": "hooks",
+        "id": "tasks-at-end"
+      },
+      {
+        "kind": "mcp",
+        "id": "trinity"
+      }
+    ]
+  },
+  {
+    "id": "maintain",
+    "nameKey": "ar.start.pflegen",
+    "puzzles": [
+      {
+        "kind": "skills",
+        "id": "trinity-upgrade"
+      },
+      {
+        "kind": "skills",
+        "id": "trinity-install"
+      },
+      {
+        "kind": "skills",
+        "id": "trinity-overview"
+      },
+      {
+        "kind": "hooks",
+        "id": "open-dashboard"
+      }
+    ]
+  }
+]

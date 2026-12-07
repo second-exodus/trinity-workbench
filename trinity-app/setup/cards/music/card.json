@@ -1,0 +1,11 @@
+{
+  "title": "Music",
+  "sentence": "Plays audio files from the project (.mp3 .m4a .wav .ogg) or focus songs (song:<id>) as a list. Sound starts only after a click.",
+  "inputs": [
+    { "key": "dateien", "type": "files", "required": true, "hint": "Paths in the project or song:<id>" },
+    { "key": "titel", "type": "text" }
+  ],
+  "example": { "dateien": [], "titel": "Calm songs" },
+  "hosts": [],
+  "may": ["files", "sound"]
+}

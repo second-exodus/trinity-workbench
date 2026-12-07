@@ -1,0 +1,92 @@
+<style>
+
+  .gt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
+  .gt svg { display: block; overflow: visible; }
+  .ln { fill: none; stroke-width: 2; stroke-linecap: round; }
+  .dot { stroke-width: 2; fill: var(--surface); }
+  .ring { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .rows { display: grid; min-width: 0; }
+  .r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; min-width: 0; font-size: 13px; }
+  .r .m { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+  .r .m b { color: var(--text); font-weight: 600; }
+  .r.top .m { color: var(--text); }
+  .r .w { font-size: 12px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--text-3); margin-bottom: 8px; }
+  .head b { color: var(--text); font-weight: 600; font-family: var(--font-mono); }
+  @media (prefers-reduced-motion: no-preference) {
+    .draw .ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s cubic-bezier(.3, .7, .2, 1) forwards; }
+    .draw .dot, .draw .ring, .draw .r { opacity: 0; animation: fade .3s ease forwards; }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  h2 { font: 400 1.6em/1.2 var(--font-display, var(--font-body)); margin: 0 0 4px; text-wrap: balance; }
+  .sub { color: var(--text-2); margin: 0 0 18px; font-size: 14px; }
+</style>
+<h2 id="title"></h2>
+<p class="sub" id="sub"></p>
+<div id="tree" class="gt draw"></div>
+<script>
+  var ROWS = 6, H = 40;
+  var SVG = 'http://www.w3.org/2000/svg';
+  function el(n, a) { var e = document.createElementNS(SVG, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  // lanes in the kit's series colors (core/kit.js): the main line in ink, branches in --t-2 … --t-5
+  function color(l) { return l === 0 ? 'var(--t-ink)' : 'var(--t-' + (((l - 1) % 4) + 2) + ')'; }
+  // texts in the app's language (trinity.text picks it, else English); {n} etc. filled in by say()
+  var T = {"none": {"de": "Noch keine Commits.", "en": "No commits yet.", "es": "Aún no hay commits.", "fr": "Pas encore de commits.", "pt": "Ainda sem commits.", "it": "Ancora nessun commit.", "ru": "Коммитов пока нет.", "tr": "Henüz commit yok.", "hi": "अभी कोई commit नहीं।", "zh": "还没有提交。", "ja": "まだコミットはありません。", "ko": "아직 커밋이 없어요.", "ar": "لا توجد commits بعد."}, "today": {"de": "{n} heute", "en": "{n} today", "es": "{n} hoy", "fr": "{n} aujourd'hui", "pt": "{n} hoje", "it": "{n} oggi", "ru": "{n} сегодня", "tr": "bugün {n}", "hi": "आज {n}", "zh": "今天 {n}", "ja": "今日 {n}", "ko": "오늘 {n}", "ar": "{n} اليوم"}, "last": {"de": "zuletzt {ago}", "en": "last {ago}", "es": "último {ago}", "fr": "dernier {ago}", "pt": "último {ago}", "it": "ultimo {ago}", "ru": "последний {ago}", "tr": "son {ago}", "hi": "आख़िरी {ago}", "zh": "最近 {ago}", "ja": "最終 {ago}", "ko": "마지막 {ago}", "ar": "آخر {ago}"}, "open": {"de": "Verlauf öffnen", "en": "Open history", "es": "Abrir historial", "fr": "Ouvrir l'historique", "pt": "Abrir histórico", "it": "Apri cronologia", "ru": "Открыть историю", "tr": "Geçmişi aç", "hi": "इतिहास खोलें", "zh": "打开历史", "ja": "履歴を開く", "ko": "기록 열기", "ar": "فتح السجل"}, "branch": {"de": "Zweig", "en": "Branch", "es": "Rama", "fr": "Branche", "pt": "Branch", "it": "Branch", "ru": "Ветка", "tr": "Dal", "hi": "Branch", "zh": "分支", "ja": "ブランチ", "ko": "브랜치", "ar": "الفرع"}, "week": {"de": "{n} Commits in 7 Tagen", "en": "{n} commits in 7 days", "es": "{n} commits en 7 días", "fr": "{n} commits en 7 jours", "pt": "{n} commits em 7 dias", "it": "{n} commit in 7 giorni", "ru": "{n} коммитов за 7 дней", "tr": "7 günde {n} commit", "hi": "7 दिनों में {n} commits", "zh": "7 天内 {n} 次提交", "ja": "7日間で {n} コミット", "ko": "7일 동안 커밋 {n}개", "ar": "{n} commits في 7 أيام"}, "one": {"de": "1 neuer Commit", "en": "1 new commit", "es": "1 commit nuevo", "fr": "1 nouveau commit", "pt": "1 commit novo", "it": "1 nuovo commit", "ru": "1 новый коммит", "tr": "1 yeni commit", "hi": "1 नया commit", "zh": "1 个新提交", "ja": "新しいコミット 1 件", "ko": "새 커밋 1개", "ar": "commit جديد واحد"}, "many": {"de": "{n} neue Commits", "en": "{n} new commits", "es": "{n} commits nuevos", "fr": "{n} nouveaux commits", "pt": "{n} commits novos", "it": "{n} nuovi commit", "ru": "{n} новых коммитов", "tr": "{n} yeni commit", "hi": "{n} नए commits", "zh": "{n} 个新提交", "ja": "新しいコミット {n} 件", "ko": "새 커밋 {n}개", "ar": "{n} commits جديدة"}, "by": {"de": "von {names}", "en": "by {names}", "es": "de {names}", "fr": "de {names}", "pt": "de {names}", "it": "di {names}", "ru": "от {names}", "tr": "{names} tarafından", "hi": "{names} द्वारा", "zh": "来自 {names}", "ja": "{names} から", "ko": "{names} 님", "ar": "من {names}"}, "nothing": {"de": "Nichts Neues.", "en": "Nothing new.", "es": "Nada nuevo.", "fr": "Rien de nouveau.", "pt": "Nada de novo.", "it": "Niente di nuovo.", "ru": "Ничего нового.", "tr": "Yeni bir şey yok.", "hi": "कुछ नया नहीं।", "zh": "没有新内容。", "ja": "新しいものはありません。", "ko": "새로운 게 없어요.", "ar": "لا جديد."}};
+  function say(k, v) { var s = trinity.text(T[k]); for (var x in v || {}) s = s.split('{' + x + '}').join(v[x]); return s; }
+  // which lane each commit sits on (newest first): a lane waits for the parent it leads to
+  function lanes(list) {
+    var open = [], out = [];
+    list.forEach(function (c) {
+      var l = open.indexOf(c.hash);
+      if (l < 0) { l = open.indexOf(null); if (l < 0) l = open.length; }
+      for (var k = 0; k < open.length; k++) if (open[k] === c.hash) open[k] = null;
+      open[l] = c.parents[0] || null;
+      for (var p = 1; p < c.parents.length; p++) if (open.indexOf(c.parents[p]) < 0) { var f = open.indexOf(null); if (f < 0) f = open.length; open[f] = c.parents[p]; }
+      out.push(l);
+    });
+    return out;
+  }
+  function draw(box, list) {
+    var ln = lanes(list), idx = {}, wide = 0;
+    list.forEach(function (c, i) { idx[c.hash] = i; wide = Math.max(wide, ln[i]); });
+    var X = function (l) { return 8 + l * 16; }, Y = function (i) { return H / 2 + i * H; }, n = list.length, step = Math.min(70, 700 / n);
+    var svg = el('svg', { width: 20 + wide * 16, height: n * H, 'aria-hidden': 'true' });
+    list.forEach(function (c, i) {
+      c.parents.forEach(function (p) {
+        var j = idx[p], a = ln[i], d;
+        if (j === undefined) { d = 'M' + X(a) + ' ' + Y(i) + 'V' + n * H; }
+        else {
+          var b = ln[j];
+          if (a === b) d = 'M' + X(a) + ' ' + Y(i) + 'V' + Y(j);
+          else if (b < a) d = 'M' + X(b) + ' ' + Y(j) + 'C' + X(b) + ' ' + (Y(j) - H * .55) + ' ' + X(a) + ' ' + (Y(j) - H * .45) + ' ' + X(a) + ' ' + (Y(j) - H) + 'V' + Y(i);
+          else d = 'M' + X(b) + ' ' + Y(j) + 'V' + (Y(i) + H) + 'C' + X(b) + ' ' + (Y(i) + H * .45) + ' ' + X(a) + ' ' + (Y(i) + H * .55) + ' ' + X(a) + ' ' + Y(i);
+        }
+        var path = el('path', { d: d, class: 'ln', pathLength: 1 }); path.style.stroke = color(Math.max(a, j === undefined ? a : ln[j]));
+        path.style.animationDelay = (n - 1 - i) * step + 'ms';
+        svg.appendChild(path);
+      });
+    });
+    var rows = document.createElement('div'); rows.className = 'rows'; rows.style.gridTemplateRows = 'repeat(' + n + ',' + H + 'px)';
+    list.forEach(function (c, i) {
+      var delay = (n - 1 - i) * step + 200 + 'ms';
+      if (i === 0) { var ring = el('circle', { cx: X(ln[i]), cy: Y(i), r: 8.5, class: 'ring' }); ring.style.animationDelay = delay; svg.appendChild(ring); }
+      var dot = el('circle', { cx: X(ln[i]), cy: Y(i), r: i === 0 ? 5 : 4, class: 'dot' });
+      dot.style.stroke = i === 0 ? 'var(--accent)' : color(ln[i]); dot.style.fill = i === 0 ? 'var(--accent)' : ln[i] === 0 ? 'var(--text)' : 'var(--surface)';
+      dot.style.animationDelay = delay; svg.appendChild(dot);
+      var r = document.createElement('div'); r.className = 'r' + (i === 0 ? ' top' : ''); r.style.animationDelay = delay;
+      var m = document.createElement('span'); m.className = 'm';
+      var who = document.createElement('b'); who.textContent = c.author; m.appendChild(who); m.appendChild(document.createTextNode(' · ' + c.subject));
+      var w = document.createElement('span'); w.className = 'w'; w.textContent = trinity.ago(c.date);
+      r.appendChild(m); r.appendChild(w); rows.appendChild(r);
+    });
+    box.appendChild(svg); box.appendChild(rows);
+  }
+  var box = document.getElementById('tree');
+  // the event this slide is about: the new commits since the last visit
+  var ev = trinity.event || { neu: [] }, list = ev.neu || [];
+  var names = list.map(function (c) { return c.author; }).filter(function (n, i, a) { return a.indexOf(n) === i; });
+  document.getElementById('title').textContent = list.length === 1 ? say('one') : say('many', { n: list.length });
+  document.getElementById('sub').textContent = names.length ? say('by', { names: names.join(', ') }) + (list[0] && list[0].branch ? ' · ' + list[0].branch : '') : '';
+  if (list.length) draw(box, list.slice(0, ROWS)); else box.outerHTML = '<p class="t-empty">' + say('nothing') + '</p>';
+</script>

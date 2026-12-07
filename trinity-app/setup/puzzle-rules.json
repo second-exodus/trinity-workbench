@@ -1,0 +1,22 @@
+{
+  "kind": "puzzle-rules",
+  "version": 1,
+  "about": "How puzzles look (skills, agents, rule sets, conventions, templates). Values chosen by the project live in trinity-memory/project/config.json → puzzleRules. Design: entwicklung/design/puzzle-regeln.html. lib/puzzle-rules.js reads this list.",
+  "groups": ["language", "reach", "names", "build", "origin", "commits", "format"],
+  "rules": [
+    { "id": "language", "group": "language", "tier": "setup", "options": ["en", "work"], "default": "en", "applies": ["skills", "agents", "rules", "conventions", "templates"], "check": "language" },
+    { "id": "people", "group": "language", "tier": "setup", "fixed": "work", "applies": [], "check": "" },
+    { "id": "commitLanguage", "group": "commits", "tier": "setup", "options": ["work", "en"], "default": "work", "applies": [], "check": "" },
+    { "id": "ais", "group": "reach", "tier": "setup", "options": ["all", "claude"], "default": "all", "applies": ["skills", "agents"], "check": "neutral" },
+    { "id": "names", "group": "names", "tier": "setup", "options": ["none", "project"], "default": "none", "applies": ["skills", "agents", "rules", "conventions"], "check": "names" },
+    { "id": "review", "group": "build", "tier": "setup", "options": ["direct", "review"], "default": "review", "applies": ["skills", "agents", "rules", "conventions", "templates"], "check": "" },
+    { "id": "triggers", "group": "build", "tier": "more", "options": ["must", "free"], "default": "must", "applies": ["skills"], "check": "triggers" },
+    { "id": "length", "group": "build", "tier": "more", "options": ["500", "300", "none"], "default": "500", "applies": ["skills", "agents"], "check": "length" },
+    { "id": "sections", "group": "build", "tier": "more", "options": ["fixed", "free"], "default": "fixed", "applies": ["skills"], "check": "sections" },
+    { "id": "evals", "group": "build", "tier": "more", "options": ["must", "should"], "default": "should", "applies": ["skills"], "check": "evals" },
+    { "id": "origin", "group": "origin", "tier": "more", "options": ["must", "free"], "default": "must", "applies": ["skills", "agents", "rules", "conventions"], "check": "origin" },
+    { "id": "commits", "group": "commits", "tier": "more", "options": ["line", "conventional"], "default": "line", "applies": [], "check": "" },
+    { "id": "paths", "group": "format", "tier": "more", "fixed": "relative", "applies": ["skills", "agents", "rules", "conventions", "templates"], "check": "paths" },
+    { "id": "format", "group": "format", "tier": "more", "fixed": "utf8", "applies": ["skills", "agents", "rules", "conventions", "templates"], "check": "format" }
+  ]
+}

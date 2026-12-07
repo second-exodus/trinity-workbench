@@ -1,0 +1,50 @@
+# What stays out of git in Trinity.
+# A leading "**/" matches at any depth; a leading "/" pins the path to this folder.
+
+## ---- tooling and OS noise ----
+**/node_modules/
+**/*.log
+**/.DS_Store
+**/Thumbs.db
+
+## ---- .claude/ output that the engine writes ----
+# copied in from trinity-brain/ by sync-skills (rebuild with `node trinity-app/engine/sync-skills.js`)
+/.claude/skills/
+/.claude/agents/
+/.claude/settings.json
+/.claude/settings.local.json
+# written by apply-workspaces.js
+/.claude/.wa-manifest.json
+/.claude/conventions/
+# sync-skills bookkeeping: who owns which file, plus the one-off settings backup (per machine)
+/.claude/.trinity-manifest.json
+/.claude/settings.backup.json
+
+## ---- caches and local state ----
+# work-area cache, filled by resolve-workspaces.js
+**/.cache/
+# local failure counter of the feedback loop
+**/.trinity/
+# per-machine setup run log
+/trinity-memory/project/setup-state.json
+# each person's own sharing choices (Einstellungen › Teilen)
+/trinity-memory/project/personal.json
+# copies put aside while merging
+**/*.lokal-beiseite
+# guard words for the package check in engine/lib/ship.js, this machine only
+**/.ship-guard.local.json
+
+## ---- separate repositories that live alongside ----
+**/wa-testing-core/
+**/trinity-registry/
+
+## ---- Playwright pilot ----
+**/.env
+**/test-results/
+**/playwright-report/
+**/pw-output/
+**/response/
+
+## ---- build output ----
+# drop-in zips made by trinity-app/engine/pack.js
+**/dist/

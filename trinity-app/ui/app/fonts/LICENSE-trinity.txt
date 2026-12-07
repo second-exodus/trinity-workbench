@@ -1,0 +1,5 @@
+Trinity Mode
+
+Own typeface of Trinity (Second-Exodus). Drawn 2026 from reference sheets made for Trinity
+and traced into outlines; sources and build scripts in entwicklung/schrift/ of the Trinity repository.
+It is part of Trinity and follow Trinity's licence (see LICENSE in the Trinity folder).

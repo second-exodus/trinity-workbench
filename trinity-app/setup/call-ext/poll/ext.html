@@ -1,0 +1,73 @@
+<style>
+  .u { display: grid; gap: .8em; padding: .2em 0; }
+  .u-opt { position: relative; display: flex; justify-content: space-between; gap: .6em; width: 100%; font: inherit; text-align: start; padding: .7em .9em; border: 1px solid var(--line); border-radius: calc(var(--radius) * .75); background: var(--bg); color: var(--text); cursor: pointer; overflow: hidden; }
+  .u-opt.mine { border-color: var(--accent); }
+  .u-opt > i { position: absolute; inset: 0 auto 0 0; background: var(--accent-soft); }
+  .u-opt span, .u-opt b { position: relative; }
+  .u-opt:disabled { cursor: default; }
+  .u-form { display: grid; gap: .6em; }
+  .u-row { display: flex; gap: .5em; flex-wrap: wrap; align-items: center; }
+  textarea.inp { min-height: 6em; resize: vertical; }
+</style>
+<div class="u" id="u"></div>
+<script>
+(function () {
+  var T = {
+    q: { de: 'Frage', en: 'Question' }, opts: { de: 'Antworten, eine je Zeile', en: 'Answers, one per line' },
+    go: { de: 'Umfrage starten', en: 'Start poll' }, again: { de: 'Neue Umfrage', en: 'New poll' }, close: { de: 'Schließen', en: 'Close' },
+    voted: { de: '{n} von {all} haben abgestimmt', en: '{n} of {all} voted' }, closed: { de: 'Geschlossen', en: 'Closed' },
+    ph: { de: 'Welchen Weg nehmen wir?', en: 'Which way do we take?' }, empty: { de: 'Noch keine Umfrage in diesem Call.', en: 'No poll in this call yet.' }
+  };
+  var c = trinity.call, box = document.getElementById('u');
+  // the state: the question (newest wins) and one vote per person (newest wins), so two people voting at once both count
+  var st = c.state || null;
+  function merge(a, b) {
+    if (!a) return b; if (!b) return a;
+    if ((b.id || '') !== (a.id || '')) return (b.at || 0) > (a.at || 0) ? b : a;
+    var m = Object.assign({}, (b.at || 0) > (a.at || 0) ? b : a), v = Object.assign({}, a.votes || {});
+    Object.keys(b.votes || {}).forEach(function (k) { if (!v[k] || (b.votes[k].at || 0) > (v[k].at || 0)) v[k] = b.votes[k]; });
+    m.votes = v; return m;
+  }
+  function send() { c.send(st, { keep: true }); }
+  function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function form() {
+    var f = el('div', 'u-form'), q = el('input', 'inp'), o = el('textarea', 'inp'), b = el('button', 'btn primary', trinity.text(T.go));
+    q.placeholder = trinity.text(T.ph); q.setAttribute('aria-label', trinity.text(T.q));
+    o.placeholder = 'A\nB\nC'; o.setAttribute('aria-label', trinity.text(T.opts));
+    b.type = 'button';
+    b.onclick = function () {
+      var opts = o.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8);
+      if (!q.value.trim() || opts.length < 2) return;
+      st = { id: Date.now().toString(36) + c.me, q: q.value.trim().slice(0, 200), opts: opts.map(function (x) { return x.slice(0, 120); }), open: true, by: c.me, at: Date.now(), votes: {} };
+      send(); draw();
+    };
+    f.append(el('p', 't-hint', trinity.text(T.empty)), q, el('small', 't-hint', trinity.text(T.opts)), o, b);
+    return f;
+  }
+  function draw() {
+    box.textContent = '';
+    if (!st) { box.append(form()); return; }
+    box.append(el('h3', '', st.q));
+    var votes = st.votes || {}, n = Object.keys(votes).length, mine = votes[c.me] ? votes[c.me].v : -1;
+    st.opts.forEach(function (o, i) {
+      var cnt = Object.keys(votes).filter(function (k) { return votes[k].v === i; }).length;
+      var b = el('button', 'u-opt' + (mine === i ? ' mine' : '')); b.type = 'button'; b.disabled = !st.open;
+      var bar = el('i'); bar.style.width = (n ? Math.round(cnt / n * 100) : 0) + '%';
+      b.append(bar, el('span', '', o), el('b', '', trinity.number(cnt)));
+      b.setAttribute('aria-pressed', String(mine === i));
+      b.onclick = function () { st.votes = Object.assign({}, votes); st.votes[c.me] = { v: i, at: Date.now() }; send(); draw(); };
+      box.append(b);
+    });
+    var all = Math.max(n, c.people().length || n);
+    var row = el('div', 'u-row');
+    row.append(el('small', 't-hint', st.open ? fmt(trinity.text(T.voted), { n: n, all: all }) : trinity.text(T.closed)));
+    if (st.by === c.me && st.open) { var x = el('button', 'btn', trinity.text(T.close)); x.type = 'button'; x.onclick = function () { st.open = false; st.at = Date.now(); send(); draw(); }; row.append(x); }
+    if (!st.open || st.by === c.me) { var a = el('button', 'btn', trinity.text(T.again)); a.type = 'button'; a.onclick = function () { st = null; draw(); }; row.append(a); }
+    box.append(row);
+  }
+  c.on('data', function (v) { if (v && v.q) { st = merge(st, v); draw(); } });
+  c.on('people', draw);
+  draw();
+})();
+</script>

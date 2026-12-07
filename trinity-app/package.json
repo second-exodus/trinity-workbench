@@ -1,0 +1,8 @@
+{
+  "name": "trinity-scripts", "version": "1.0.0", "private": true,
+  "license": "SEE LICENSE IN ../LICENSE",
+  "description": "Trinity core scripts", "type": "commonjs",
+  "scripts": { "test": "node --require ./engine/test/tmp-cleanup.js --test engine/test/" },
+  "dependencies": { "semver": "^7.6.0", "tweetnacl": "1.0.3" },
+  "optionalDependencies": { "node-pty": "^1.1.0" }
+}

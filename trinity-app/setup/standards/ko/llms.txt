@@ -1,0 +1,12 @@
+# {{name}}
+
+> {{desc}}
+
+## 주요 파일
+
+- README.md: 진입점
+- docs/: 문서
+
+## AI를 위한 메모
+
+- 도메인 용어: docs/GLOSSARY.md

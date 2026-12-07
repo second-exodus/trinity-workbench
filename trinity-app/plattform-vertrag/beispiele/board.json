@@ -1,0 +1,159 @@
+{
+  "zahlungsportal": {
+    "project": "zahlungsportal",
+    "flows": [
+      {
+        "id": "entwicklung",
+        "name": "Entwicklung",
+        "steps": [
+          {
+            "key": "eingang",
+            "n": 1,
+            "name": "Eingang",
+            "folder": "1-eingang",
+            "what": "Neu, noch nicht geplant"
+          },
+          {
+            "key": "arbeit",
+            "n": 2,
+            "name": "In Arbeit",
+            "folder": "2-in-arbeit",
+            "what": "Jemand ist dran",
+            "w": "l"
+          },
+          {
+            "key": "pruefen",
+            "n": 3,
+            "name": "Prüfen",
+            "folder": "3-pruefen",
+            "what": "Review, Tests"
+          },
+          {
+            "key": "fertig",
+            "n": 4,
+            "name": "Fertig",
+            "folder": "4-fertig",
+            "what": "Abgenommen",
+            "w": "s"
+          }
+        ]
+      },
+      {
+        "id": "support",
+        "name": "Support",
+        "steps": [
+          {
+            "key": "neu",
+            "n": 1,
+            "name": "Neu",
+            "folder": "1-neu"
+          },
+          {
+            "key": "erledigt",
+            "n": 2,
+            "name": "Erledigt",
+            "folder": "2-erledigt"
+          }
+        ]
+      }
+    ],
+    "kinds": [
+      {
+        "id": "fehler",
+        "name": "Fehler"
+      },
+      {
+        "id": "feature",
+        "name": "Feature"
+      }
+    ],
+    "tasks": [
+      {
+        "key": "T-ZP41",
+        "id": "T-ZP41",
+        "title": "Rückerstattung bricht bei 0,00 € ab",
+        "kind": "fehler",
+        "flow": "entwicklung",
+        "step": "1-eingang",
+        "fields": {
+          "prio": "hoch"
+        }
+      },
+      {
+        "key": "T-ZP44",
+        "id": "T-ZP44",
+        "title": "SEPA-Lastschrift als zweite Zahlart",
+        "kind": "feature",
+        "flow": "entwicklung",
+        "step": "1-eingang"
+      },
+      {
+        "key": "T-ZP38",
+        "id": "T-ZP38",
+        "title": "Belegdruck als PDF",
+        "kind": "feature",
+        "flow": "entwicklung",
+        "step": "2-in-arbeit",
+        "owner": "Lena Vogt"
+      },
+      {
+        "key": "T-ZP40",
+        "id": "T-ZP40",
+        "title": "Doppelte Buchung bei Retry",
+        "kind": "fehler",
+        "flow": "entwicklung",
+        "step": "2-in-arbeit",
+        "owner": "Tarek Aydin"
+      },
+      {
+        "key": "T-ZP35",
+        "id": "T-ZP35",
+        "title": "Zahlungsübersicht filtern",
+        "kind": "feature",
+        "flow": "entwicklung",
+        "step": "3-pruefen",
+        "owner": "Mira Kowalski",
+        "fields": {
+          "pr": "#212"
+        }
+      },
+      {
+        "key": "T-ZP31",
+        "id": "T-ZP31",
+        "title": "Währung in E-Mails fehlt",
+        "kind": "fehler",
+        "flow": "entwicklung",
+        "step": "4-fertig"
+      },
+      {
+        "key": "T-ZP29",
+        "id": "T-ZP29",
+        "title": "Kartenzahlung 3-D Secure 2",
+        "kind": "feature",
+        "flow": "entwicklung",
+        "step": "4-fertig"
+      }
+    ],
+    "reportedBy": {
+      "id": "lena",
+      "name": "Lena Vogt"
+    },
+    "at": "2026-11-02T09:58:00Z",
+    "ops": [
+      {
+        "id": "o-1a2b3c4d5e",
+        "op": "new",
+        "title": "Webhook-Timeout erhöhen",
+        "kind": "fehler",
+        "flow": "entwicklung",
+        "by": {
+          "id": "tarek",
+          "name": "Tarek Aydin"
+        },
+        "at": "2026-11-02T10:01:00Z",
+        "state": "waiting"
+      }
+    ],
+    "mayChange": false
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "topics": [
+    {
+      "id": "testing",
+      "name": "Testing",
+      "review": true,
+      "children": [
+        {
+          "id": "testing/e2e-tests",
+          "name": "E2E-Tests",
+          "review": true,
+          "children": [
+            {
+              "id": "testing/e2e-tests/playwright",
+              "name": "Playwright",
+              "review": true,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "testing/unit-tests",
+          "name": "Unit-Tests",
+          "review": false,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "name": "Frontend",
+      "review": false,
+      "children": [
+        {
+          "id": "frontend/barrierefreiheit",
+          "name": "Barrierefreiheit",
+          "review": true,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "backend",
+      "name": "Backend",
+      "review": false,
+      "children": [
+        {
+          "id": "backend/dotnet",
+          "name": ".NET",
+          "review": false,
+          "children": []
+        },
+        {
+          "id": "backend/suche",
+          "name": "Suche",
+          "review": false,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "devops",
+      "name": "DevOps",
+      "review": true,
+      "children": [
+        {
+          "id": "devops/pipelines",
+          "name": "Pipelines",
+          "review": true,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "name": "Engineering",
+      "review": false,
+      "children": [
+        {
+          "id": "engineering/review",
+          "name": "Review",
+          "review": true,
+          "children": []
+        },
+        {
+          "id": "engineering/git",
+          "name": "Git",
+          "review": false,
+          "children": []
+        }
+      ]
+    }
+  ]
+}

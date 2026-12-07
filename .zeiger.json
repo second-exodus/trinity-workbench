@@ -1,0 +1,21 @@
+{
+  "note": "Written by Trinity (lib/pointers.js): the pointers in the start folder. Do not edit.",
+  "host": "..",
+  "files": {
+    ".claude/skills/trinity-baseline/SKILL.md": "0a899644ba7c2835",
+    ".claude/skills/trinity-overview/SKILL.md": "015c9c0d48133d21",
+    ".claude/skills/trinity-spec-first/SKILL.md": "ee6c22a88ae1c888",
+    ".claude/skills/trinity-import/SKILL.md": "bffed2875562d3fe",
+    ".claude/skills/trinity-work-session/SKILL.md": "faa27ed4d59a43f6",
+    ".claude/skills/trinity-install/SKILL.md": "63f6b629148fb20e",
+    ".claude/skills/trinity-begin/SKILL.md": "24dca11fa175eeaf",
+    ".claude/skills/trinity-refresh/SKILL.md": "437a63c037b96d12",
+    ".claude/skills/trinity-new-task/SKILL.md": "cbb8119ca8d717e5",
+    ".claude/skills/trinity-upgrade/SKILL.md": "728fce6b931201ea",
+    ".claude/agents/trinity-conventions-reader.md": "5b95c7783ab588dc",
+    ".claude/agents/trinity-doc-writer.md": "94938f3777f30166"
+  },
+  "blocks": {
+    "CLAUDE.md": "part"
+  }
+}

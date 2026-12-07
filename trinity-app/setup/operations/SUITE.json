@@ -1,0 +1,19 @@
+{
+  "kind": "suites",
+  "id": "trinity-operations",
+  "version": 1,
+  "name": "trinity-operations",
+  "description": "What the Install-Bench brings to run trinity-internal: set up, update, back up, check, find errors. Only in the Install-Bench, never in project workbenches.",
+  "groups": ["einrichten", "betreiben"],
+  "parts": [
+    { "kind": "skills", "name": "server-setup", "group": "einrichten" },
+    { "kind": "skills", "name": "server-check", "group": "einrichten" },
+    { "kind": "skills", "name": "server-update", "group": "betreiben" },
+    { "kind": "skills", "name": "server-backup", "group": "betreiben" },
+    { "kind": "skills", "name": "find-errors", "group": "betreiben" },
+    { "kind": "skills", "name": "update-workbenches", "group": "betreiben" },
+    { "kind": "agent-roles", "name": "operations", "group": "betreiben" },
+    { "kind": "rules", "name": "operations", "group": "betreiben", "fixed": true },
+    { "kind": "mcp", "name": "trinity-server", "group": "betreiben", "fixed": true }
+  ]
+}

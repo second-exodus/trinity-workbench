@@ -1,0 +1,58 @@
+<style>
+  html, body { height: 100%; margin: 0; }
+  .z { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .6em; height: 100%; min-height: 22em; }
+  .z-bar { display: flex; gap: .5em; align-items: center; flex-wrap: wrap; }
+  .z-me { width: .9em; height: .9em; border-radius: 50%; background: var(--z); }
+  canvas { width: 100%; height: 100%; min-height: 20em; border: 1px solid var(--line); border-radius: calc(var(--radius) * .75); background: var(--bg); touch-action: none; cursor: crosshair; }
+</style>
+<div class="z">
+  <div class="z-bar"><span class="z-me" id="me"></span><small class="t-hint" id="who"></small><button type="button" class="btn" id="clear"></button></div>
+  <canvas id="cv"></canvas>
+</div>
+<script>
+(function () {
+  var T = { clear: { de: 'Leeren', en: 'Clear' }, hint: { de: 'Deine Farbe. Alle sehen jeden Strich.', en: 'Your colour. Everyone sees every stroke.' } };
+  var c = trinity.call, cv = document.getElementById('cv'), g = cv.getContext('2d');
+  // a colour per person from the theme's rows (--t-1 … --t-5), the same for everyone (from the person's id)
+  var tone = function (id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return 1 + h % 5; };
+  var css = getComputedStyle(document.documentElement);
+  var colorOf = function (id) { return css.getPropertyValue('--t-' + tone(id)).trim() || css.getPropertyValue('--accent').trim(); };
+  document.getElementById('me').style.setProperty('--z', colorOf(c.me));
+  document.getElementById('who').textContent = trinity.text(T.hint);
+  var clear = document.getElementById('clear'); clear.textContent = trinity.text(T.clear);
+  // the drawing: strokes by id, points 0..1000 both ways; "cleared" drops everything older
+  var st = c.state || { strokes: {}, cleared: 0 };
+  function fit() { var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d); draw(); }
+  function draw() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 2.5 * (window.devicePixelRatio || 1);
+    Object.keys(st.strokes).forEach(function (k) {
+      var s = st.strokes[k]; if (s.at < st.cleared || !s.p || s.p.length < 2) return;
+      g.strokeStyle = colorOf(s.by); g.beginPath();
+      for (var i = 0; i < s.p.length; i += 2) { var x = s.p[i] / 1000 * cv.width, y = s.p[i + 1] / 1000 * cv.height; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+      g.stroke();
+    });
+  }
+  // the kept state must stay small (16 KB): the newest strokes that fit
+  function keep() {
+    var keys = Object.keys(st.strokes).filter(function (k) { return st.strokes[k].at >= st.cleared; }).sort(function (a, b) { return st.strokes[b].at - st.strokes[a].at; });
+    var out = {}, size = 40;
+    for (var i = 0; i < keys.length; i++) { var s = st.strokes[keys[i]], n = JSON.stringify(s).length + keys[i].length + 4; if (size + n > 15000) break; out[keys[i]] = s; size += n; }
+    return { strokes: out, cleared: st.cleared };
+  }
+  var cur = null;
+  function pt(e) { var r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1000), Math.round((e.clientY - r.top) / r.height * 1000)]; }
+  cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); cur = { by: c.me, at: Date.now(), p: pt(e) }; st.strokes[c.me + '-' + cur.at] = cur; });
+  cv.addEventListener('pointermove', function (e) { if (!cur || cur.p.length > 800) return; var p = pt(e), n = cur.p.length; if (Math.abs(p[0] - cur.p[n - 2]) + Math.abs(p[1] - cur.p[n - 1]) < 4) return; cur.p.push(p[0], p[1]); draw(); });
+  cv.addEventListener('pointerup', function () { if (!cur) return; cur = null; c.send(keep(), { keep: true }); });
+  clear.onclick = function () { st = { strokes: {}, cleared: Date.now() }; draw(); c.send(st, { keep: true }); };
+  c.on('data', function (v) {
+    if (!v || !v.strokes) return;
+    st.cleared = Math.max(st.cleared, v.cleared || 0);
+    Object.keys(v.strokes).forEach(function (k) { st.strokes[k] = v.strokes[k]; });
+    draw();
+  });
+  new ResizeObserver(fit).observe(cv);
+  fit();
+})();
+</script>

@@ -1,0 +1,49 @@
+{
+  "defaults": [
+    { "id": "powershell", "kind": "shell", "name": "PowerShell", "cmd": "powershell.exe", "args": ["-NoLogo"], "dir": "{project}" },
+    { "id": "claude", "kind": "shell", "name": "Claude", "cmd": "claude", "dir": "{project}" },
+    { "id": "editor", "kind": "editor", "name": "Editor", "dir": "{project}" },
+    { "id": "konsolen", "kind": "board", "name": "Konsolen-Board" },
+    { "id": "explorer", "kind": "extern", "name": "Explorer", "cmd": "explorer.exe", "args": ["{project}"], "dir": "{project}" }
+  ],
+  "templates": [
+    { "kind": "shell", "name": "PowerShell", "cmd": "powershell.exe", "args": ["-NoLogo"], "dir": "{project}" },
+    { "kind": "shell", "name": "PowerShell 7", "cmd": "pwsh", "args": ["-NoLogo"], "dir": "{project}" },
+    { "kind": "shell", "name": "Git Bash", "cmd": "{gitdir}/bin/bash.exe", "args": ["--login", "-i"], "dir": "{project}", "outside": { "cmd": "{gitdir}/git-bash.exe", "args": ["--cd={dir}"] } },
+    { "kind": "shell", "name": "Eingabeaufforderung", "cmd": "cmd.exe", "dir": "{project}" },
+    { "kind": "shell", "name": "Claude", "cmd": "claude", "dir": "{project}" },
+    { "kind": "shell", "name": "Copilot", "cmd": "copilot", "dir": "{project}" },
+    { "kind": "shell", "name": "Node", "cmd": "node", "dir": "{project}" },
+    { "kind": "editor", "name": "Editor", "dir": "{project}" },
+    { "kind": "board", "name": "Konsolen-Board" },
+    { "kind": "web", "name": "VS Code im Browser", "url": "http://127.0.0.1:8080/?folder={project}" },
+    { "kind": "web", "name": "Jupyter", "url": "http://127.0.0.1:8888/" },
+    { "kind": "extern", "name": "VS Code", "cmd": "code", "args": ["{project}"], "dir": "{project}" },
+    { "kind": "extern", "name": "Visual Studio", "cmd": "devenv", "args": ["{project}"], "dir": "{project}" },
+    { "kind": "extern", "name": "Explorer", "cmd": "explorer.exe", "args": ["{project}"], "dir": "{project}" }
+  ],
+  "outside": {
+    "win32": [
+      { "cmd": "wt", "args": ["-d", "{dir}", "{cmd}", "{args}"] },
+      { "cmd": "cmd.exe", "args": ["/c", "start", "Trinity", "/D", "{dir}", "{cmd}", "{args}"] }
+    ],
+    "darwin": [
+      { "cmd": "open", "args": ["-a", "Terminal", "{dir}"] }
+    ],
+    "linux": [
+      { "cmd": "x-terminal-emulator", "args": ["--working-directory={dir}", "-e", "{cmd}", "{args}"] }
+    ]
+  },
+  "editor": { "maxBytes": 2000000, "skip": [".git", "node_modules", ".cache", "dist", "__pycache__"] },
+  "shell": { "keepLines": 400, "contextLines": 80, "backlogBytes": 200000,
+    "clearLine": { "powershell": "\u001b", "pwsh": "\u001b", "cmd": "\u001b", "*": "\u0015" },
+    "dropEnv": ["CLAUDECODE", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_SESSION_ATTENDED", "CLAUDE_CODE_ENTRYPOINT",
+      "CLAUDE_CODE_EXECPATH", "CLAUDE_CODE_SSE_PORT", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN", "CLAUDE_PID", "CLAUDE_EFFORT", "AI_AGENT"],
+    "agents": { "claude": { "hooks": "claude", "promptArgs": ["{prompt}"], "resumeArgs": ["--resume", "{session}"], "continueArgs": ["--continue"], "exit": "/exit", "pool": true,
+        "modelArgs": ["--model", "{model}"], "models": ["opus", "sonnet", "haiku"], "sessions": { "dir": "~/.claude/projects/{cwdSlug}", "depth": 0 },
+        "limit": "^(?!.*(?:not your usage limit|not at a usage limit|limit approaching|limit recheck|limit has reset)).*(?:usage limit reached|(?:5-hour|weekly|opus|sonnet|fable|usage credit) limit reached|hit your (?:5-hour |weekly )?limit|out of extra usage|\\b429\\b.*rate.?limit|rate_limit_error)" },
+      "copilot": { "promptArgs": ["-i", "{prompt}"], "limit": "reached your .*limit|rate limit|quota exceeded" }, "codex": { "promptArgs": ["{prompt}"], "resumeArgs": ["resume", "{session}"], "continueArgs": ["resume", "--last"],
+        "modelArgs": ["-m", "{model}"], "sessions": { "dir": "~/.codex/sessions", "depth": 3 } }, "gemini": { "promptArgs": ["-i", "{prompt}"] } },
+    "status": { "quietMs": 2500, "typeAfterMs": 3000, "ask": "\\?\\s*$|\\[y/n\\]|\\(y/n\\)|^\\s*[❯>]\\s*1\\.|do you want to|darf .* ausführen" } },
+  "worktrees": { "dir": "{repo}-wt", "prefix": "trinity/" }
+}

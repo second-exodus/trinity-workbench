@@ -1,0 +1,3 @@
+MediaPipe Selfie Segmentation 0.1.1675465747 (npm @mediapipe/selfie_segmentation), Copyright Google LLC, Apache-2.0 (LICENSE).
+Fetched with npm pack on 2026-11-11. Only the SIMD build and the landscape model are shipped; the files are unchanged.
+Used by core/blur.js for the blurred background in calls.

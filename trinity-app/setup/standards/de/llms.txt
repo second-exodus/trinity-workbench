@@ -1,0 +1,12 @@
+# {{name}}
+
+> {{desc}}
+
+## Wichtige Dateien
+
+- README.md: Einstieg
+- docs/: Dokumentation
+
+## Hinweise für KI
+
+- Fachbegriffe: docs/GLOSSARY.md

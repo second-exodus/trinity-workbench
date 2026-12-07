@@ -1,0 +1,7 @@
+[
+  { "id": "claude", "title": "Anthropic", "file": "claude.svg", "models": "^(sonnet|opus|haiku|fable)$|^claude", "sources": ["claude", "claude-code"] },
+  { "id": "openai", "title": "OpenAI", "file": "openai.svg", "models": "^(gpt|o[0-9]|chatgpt|codex)", "sources": ["codex"] },
+  { "id": "copilot", "title": "Copilot", "file": "copilot.svg", "models": "^auto$", "sources": ["copilot"] },
+  { "id": "local", "title": "Lokal", "file": "local.svg", "models": "^(llama|qwen|mistral|gemma|phi|deepseek)" },
+  { "id": "company", "title": "Firma", "file": "company.svg" }
+]

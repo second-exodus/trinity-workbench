@@ -1,0 +1,126 @@
+{
+  "news": [
+    {
+      "id": "mvmg4gao-9ecbeb",
+      "type": "published",
+      "at": "2026-10-24T13:40:00Z",
+      "item": "skills/suchqualitaet-messen",
+      "kind": "skills",
+      "name": "suchqualitaet-messen",
+      "version": 1,
+      "topic": "backend/suche",
+      "project": "intranet-suche",
+      "projectName": "Intranet-Suche",
+      "person": "sofia",
+      "personName": "Sofia Lindqvist"
+    },
+    {
+      "id": "mvkr3y80-c5a6fc",
+      "type": "taken",
+      "at": "2026-10-23T09:12:00Z",
+      "item": "conventions/playwright-tests",
+      "kind": "conventions",
+      "name": "Playwright-Tests",
+      "version": 2,
+      "topic": "testing/e2e-tests/playwright",
+      "project": "lagerverwaltung",
+      "projectName": "Lagerverwaltung"
+    },
+    {
+      "id": "mvhwve80-9a8394",
+      "type": "accepted",
+      "at": "2026-10-21T09:30:00Z",
+      "item": "conventions/playwright-tests",
+      "kind": "conventions",
+      "name": "Playwright-Tests",
+      "version": 2,
+      "topic": "testing/e2e-tests/playwright",
+      "project": "kundenportal",
+      "projectName": "Kundenportal",
+      "person": "mira",
+      "personName": "Mira Kowalski"
+    },
+    {
+      "id": "mvgvd340-bb8406",
+      "type": "project-added",
+      "at": "2026-10-20T16:00:00Z",
+      "project": "intranet-suche",
+      "projectName": "Intranet-Suche"
+    },
+    {
+      "id": "mveyydpc-b6c19b",
+      "type": "accepted",
+      "at": "2026-10-19T08:05:00Z",
+      "item": "skills/e2e-review",
+      "kind": "skills",
+      "name": "e2e-review",
+      "version": 3,
+      "topic": "testing/e2e-tests",
+      "project": "kundenportal",
+      "projectName": "Kundenportal",
+      "person": "mira",
+      "personName": "Mira Kowalski"
+    },
+    {
+      "id": "mvchgxhc-9985a0",
+      "type": "updated",
+      "at": "2026-10-17T14:20:00Z",
+      "item": "rules/code-review",
+      "kind": "rules",
+      "name": "Code-Review",
+      "version": 2,
+      "topic": "engineering/review",
+      "project": "zahlungsportal",
+      "projectName": "Zahlungsportal"
+    },
+    {
+      "id": "mv8cv4w0-2a8567",
+      "type": "published",
+      "at": "2026-10-14T17:00:00Z",
+      "item": "agents/tester",
+      "kind": "agents",
+      "name": "Tester",
+      "version": 2,
+      "topic": "testing",
+      "project": "zahlungsportal",
+      "projectName": "Zahlungsportal",
+      "person": "tarek",
+      "personName": "Tarek Aydin"
+    },
+    {
+      "id": "mv3o2qw0-d2980b",
+      "type": "published",
+      "at": "2026-10-11T10:15:00Z",
+      "item": "skills/migration-planen",
+      "kind": "skills",
+      "name": "migration-planen",
+      "version": 1,
+      "topic": "backend/dotnet",
+      "project": "lagerverwaltung",
+      "projectName": "Lagerverwaltung",
+      "person": "anke",
+      "personName": "Anke Hoffmann"
+    },
+    {
+      "id": "mv0tqc00-bd3664",
+      "type": "project-added",
+      "at": "2026-10-09T10:30:00Z",
+      "project": "kundenportal",
+      "projectName": "Kundenportal"
+    },
+    {
+      "id": "muzfd280-17ce1e",
+      "type": "accepted",
+      "at": "2026-10-08T11:00:00Z",
+      "item": "skills/a11y-check",
+      "kind": "skills",
+      "name": "a11y-check",
+      "version": 1,
+      "topic": "frontend/barrierefreiheit",
+      "project": "kundenportal",
+      "projectName": "Kundenportal",
+      "person": "sofia",
+      "personName": "Sofia Lindqvist"
+    }
+  ]
+}

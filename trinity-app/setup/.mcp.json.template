@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "description": "Drives a real browser: inspect the DOM, try selectors, take screenshots, navigate.",
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"]
+    },
+    "github": {
+      "description": "Access to GitHub issues and pull requests (read)",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}" }
+    },
+    "filesystem": {
+      "description": "Reads and writes files inside the dev folder",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\dev"]
+    }
+  }
+}

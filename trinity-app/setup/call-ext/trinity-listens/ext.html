@@ -1,0 +1,79 @@
+<style>
+  .h { display: grid; gap: .8em; }
+  .h-row { display: flex; gap: .5em; flex-wrap: wrap; align-items: center; }
+  .h-item { display: grid; gap: .3em; padding: .7em .8em; border: 1px solid var(--line); border-radius: calc(var(--radius) * .75); }
+  .h-item.ans { border-color: var(--accent); }
+  .h-q { color: var(--text-2); font-size: .9em; }
+  .h-a { white-space: pre-wrap; }
+  .h-tasks { display: flex; gap: .4em; flex-wrap: wrap; }
+</style>
+<div class="h">
+  <p class="t-hint" id="state"></p>
+  <div class="h-row"><button type="button" class="btn" id="decided"></button><button type="button" class="btn" id="tasks"></button></div>
+  <div id="log" class="h"></div>
+</div>
+<script>
+(function () {
+  var T = {
+    off: { de: 'Ich höre zu, sobald die Mitschrift läuft (alle müssen zustimmen). Sag dann „Trinity, …“.', en: 'I listen once the transcript runs (everyone has to agree). Then say “Trinity, …”.' },
+    on: { de: 'Ich höre zu. Sag „Trinity, …“, dann antworte ich hier für alle.', en: 'I am listening. Say “Trinity, …” and I answer here for everyone.' },
+    decided: { de: 'Was haben wir entschieden?', en: 'What did we decide?' },
+    tasks: { de: 'Aufgaben vorschlagen', en: 'Propose tasks' },
+    asking: { de: 'Trinity denkt nach …', en: 'Trinity is thinking …' },
+    none: { de: 'Noch nichts gesagt, das ich lesen kann.', en: 'Nothing said yet that I can read.' },
+    qDecided: { de: 'Fasse in kurzen Punkten zusammen, was in diesem Call entschieden wurde, und wer was macht. Nur, was gesagt wurde.', en: 'Summarise in short points what was decided in this call and who does what. Only what was said.' },
+    qTasks: { de: 'Schlage höchstens fünf Aufgaben vor, die sich aus dem Gesagten ergeben. Antworte nur mit einer Aufgabe je Zeile, ohne Nummern, als kurzer Titel.', en: 'Propose at most five tasks that follow from what was said. Answer with one task per line only, no numbers, as a short title.' },
+    err: { de: 'Trinity konnte nicht antworten: ', en: 'Trinity could not answer: ' },
+    you: { de: 'Du', en: 'You' }
+  };
+  var c = trinity.call, log = document.getElementById('log'), state = document.getElementById('state');
+  // what was said (the transcript lines as they come), and the shared log of questions and answers (newest wins per id)
+  var lines = [], st = c.state && c.state.items ? c.state : { items: [] };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function context() { return lines.slice(-60).map(function (l) { return (l.name || trinity.text(T.you)) + ': ' + l.text; }).join('\n'); }
+  function draw() {
+    state.textContent = trinity.text(lines.length ? T.on : T.off);
+    log.textContent = '';
+    st.items.slice(-12).reverse().forEach(function (it) {
+      var b = el('div', 'h-item' + (it.a ? ' ans' : ''));
+      b.append(el('span', 'h-q', it.q));
+      b.append(el('span', 'h-a', it.a || trinity.text(T.asking)));
+      log.append(b);
+    });
+  }
+  function put(it) {
+    st.items = st.items.filter(function (x) { return x.id !== it.id; }).concat([it]).slice(-30);
+    c.send(st, { keep: true }); draw();
+  }
+  function ask(q, label, after) {
+    if (!lines.length) { state.textContent = trinity.text(T.none); return; }
+    var it = { id: Date.now().toString(36) + c.me, q: label || q, a: '', by: c.me };
+    put(it);
+    c.ask(q, context()).then(function (a) { it.a = a; put(it); if (after) after(a); })
+      .catch(function (e) { it.a = trinity.text(T.err) + e.message; put(it); });
+  }
+  document.getElementById('decided').textContent = trinity.text(T.decided);
+  document.getElementById('decided').onclick = function () { ask(trinity.text(T.qDecided), trinity.text(T.decided)); };
+  document.getElementById('tasks').textContent = trinity.text(T.tasks);
+  // each proposed task comes as a note in the call: the person says yes before it is made
+  document.getElementById('tasks').onclick = function () {
+    ask(trinity.text(T.qTasks), trinity.text(T.tasks), function (a) {
+      a.split('\n').map(function (x) { return x.replace(/^[\s*\-•\d.)]+/, '').trim(); }).filter(Boolean).slice(0, 5).forEach(function (t) { c.task(t); });
+    });
+  };
+  c.on('line', function (l) {
+    lines.push(l); if (lines.length > 400) lines.shift();
+    // only the page of who said it asks, so Trinity answers once
+    var m = l.mine && String(l.text).match(/^\s*trinity\b[\s,:]*(.+)$/i);
+    if (m && m[1].length > 3) ask(m[1]);
+    else draw();
+  });
+  c.on('data', function (v) {
+    if (!v || !v.items) return;
+    var byId = {}; st.items.concat(v.items).forEach(function (x) { if (!byId[x.id] || (x.a && !byId[x.id].a)) byId[x.id] = x; });
+    st.items = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }).slice(-30);
+    draw();
+  });
+  draw();
+})();
+</script>

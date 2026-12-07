@@ -1,0 +1,66 @@
+[
+  {
+    "id": "playwright",
+    "title": "Playwright"
+  },
+  {
+    "id": "cypress",
+    "title": "Cypress"
+  },
+  {
+    "id": "postman",
+    "title": "Postman"
+  },
+  {
+    "id": "github",
+    "title": "GitHub"
+  },
+  {
+    "id": "eslint",
+    "title": "ESLint"
+  },
+  {
+    "id": "typescript",
+    "title": "TypeScript"
+  },
+  {
+    "id": "githubactions",
+    "title": "GitHub Actions"
+  },
+  {
+    "id": "docker",
+    "title": "Docker"
+  },
+  {
+    "id": "sonarqube",
+    "title": "SonarQube"
+  },
+  {
+    "id": "jest",
+    "title": "Jest"
+  },
+  {
+    "id": "vitest",
+    "title": "Vitest"
+  },
+  {
+    "id": "owasp",
+    "title": "OWASP"
+  },
+  {
+    "id": "snyk",
+    "title": "Snyk"
+  },
+  {
+    "id": "confluence",
+    "title": "Confluence"
+  },
+  {
+    "id": "markdown",
+    "title": "Markdown"
+  },
+  {
+    "id": "jira",
+    "title": "Jira"
+  }
+]

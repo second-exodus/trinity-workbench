@@ -1,0 +1,65 @@
+<style>
+  .mu { display: grid; gap: .6em; }
+  .mu-top { display: flex; gap: .6em; align-items: center; }
+  .mu-top .btn { min-width: 2.6em; }
+  .mu-now { display: grid; gap: .1em; min-width: 0; flex: 1; }
+  .mu-now b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; cursor: pointer; }
+  .mu-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  .mu .t-row { cursor: pointer; }
+  .mu .t-row.on { font-weight: 600; color: var(--accent-text); }
+</style>
+<div class="mu">
+  <h3 id="t" hidden></h3>
+  <div class="mu-top">
+    <button class="btn" id="prev" type="button">⏮</button>
+    <button class="btn primary" id="play" type="button">▶</button>
+    <button class="btn" id="next" type="button">⏭</button>
+    <span class="mu-now"><b id="now"></b><small class="t-hint" id="time"></small></span>
+  </div>
+  <div class="mu-bar" id="bar"><i id="fill"></i></div>
+  <div class="t-list" id="list"></div>
+</div>
+<script>
+  var T = {
+    none: { de: 'Keine Lieder angegeben.', en: 'No songs given.' },
+    play: { de: 'Abspielen', en: 'Play' }, pause: { de: 'Pause', en: 'Pause' },
+    prev: { de: 'Zurück', en: 'Previous' }, next: { de: 'Weiter', en: 'Next' }
+  };
+  var x = trinity.input || {}, files = (x.dateien || []).filter(Boolean), cur = 0, urls = {};
+  var audio = new Audio(), $ = function (i) { return document.getElementById(i); };
+  var label = function (p) { return String(p).replace(/^song:/, '').split(/[\\/]/).pop().replace(/\.[a-z0-9]+$/i, ''); };
+  var mmss = function (s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  if (x.titel) { $('t').textContent = x.titel; $('t').hidden = false; }
+  $('prev').setAttribute('aria-label', trinity.text(T.prev)); $('next').setAttribute('aria-label', trinity.text(T.next));
+  function draw() {
+    $('list').replaceChildren.apply($('list'), files.map(function (f, i) {
+      var r = document.createElement('div'); r.className = 't-row' + (i === cur ? ' on' : '');
+      var a = document.createElement('span'); a.textContent = (i + 1) + ' · ' + label(f);
+      var b = document.createElement('span'); b.textContent = '';
+      r.append(a, b); r.onclick = function () { go(i, true); }; return r;
+    }));
+    $('now').textContent = files.length ? label(files[cur]) : '';
+    $('play').textContent = audio.paused ? '▶' : '⏸';
+    $('play').setAttribute('aria-label', trinity.text(audio.paused ? T.play : T.pause));
+  }
+  function src(i) {
+    if (urls[i]) return Promise.resolve(urls[i]);
+    return trinity.file(files[i]).then(function (blob) { urls[i] = URL.createObjectURL(blob); return urls[i]; });
+  }
+  function go(i, play) {
+    cur = (i + files.length) % files.length;
+    return src(cur).then(function (u) { audio.src = u; draw(); if (play) return audio.play(); }).catch(function (e) { $('time').textContent = e.message; });
+  }
+  if (!files.length) { document.querySelector('.mu').replaceChildren(Object.assign(document.createElement('div'), { className: 't-empty', textContent: trinity.text(T.none) })); }
+  else {
+    $('play').onclick = function () { if (!audio.src) return go(cur, true); if (audio.paused) audio.play(); else audio.pause(); };
+    $('prev').onclick = function () { go(cur - 1, true); };
+    $('next').onclick = function () { go(cur + 1, true); };
+    $('bar').onclick = function (e) { if (audio.duration) audio.currentTime = audio.duration * (e.offsetX / this.clientWidth); };
+    audio.onplay = audio.onpause = draw;
+    audio.ontimeupdate = function () { $('time').textContent = mmss(audio.currentTime) + ' / ' + mmss(audio.duration); $('fill').style.width = (audio.duration ? audio.currentTime / audio.duration * 100 : 0) + '%'; };
+    audio.onended = function () { if (cur < files.length - 1) go(cur + 1, true); };
+    draw();
+  }
+</script>

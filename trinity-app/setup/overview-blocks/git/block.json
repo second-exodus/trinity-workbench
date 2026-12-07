@@ -1,0 +1,11 @@
+{
+  "title": "History and latest commits",
+  "kind": "git",
+  "span": 12,
+  "needs": ["graph"],
+  "triggers": {
+    "widget": { "hook": "git:commit", "condition": null },
+    "page": { "hook": "git:commit", "condition": null },
+    "modal": { "hook": "git:commit", "condition": { "code": "neu.some(c => c.email !== ereignis.ich.email)" } }
+  }
+}

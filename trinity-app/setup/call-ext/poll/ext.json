@@ -1,0 +1,8 @@
+{
+  "title": "Poll",
+  "sentence": "A question with answers. Everyone in the call votes and sees the result.",
+  "place": ["side", "stage"],
+  "may": ["people", "send"],
+  "hosts": [],
+  "author": "Trinity"
+}

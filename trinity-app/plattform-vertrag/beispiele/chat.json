@@ -1,0 +1,133 @@
+{
+  "zahlungsportal": [
+    {
+      "id": "mvz0a001-a1b2c3",
+      "project": "zahlungsportal",
+      "at": "2026-11-02T10:04:30Z",
+      "by": {
+        "id": "lena",
+        "name": "Lena Vogt"
+      },
+      "kind": "call-started",
+      "call": {
+        "id": "c-beispiel01",
+        "task": "T-ZP40",
+        "people": [
+          "Lena Vogt"
+        ]
+      }
+    },
+    {
+      "id": "mvz0a000-c3b2a1",
+      "project": "zahlungsportal",
+      "at": "2026-11-02T10:04:00Z",
+      "by": {
+        "id": "lena",
+        "name": "Lena Vogt"
+      },
+      "kind": "text",
+      "text": "Ja, ich mach einen Call auf."
+    },
+    {
+      "id": "mvz09zz0-d4e5f6",
+      "project": "zahlungsportal",
+      "at": "2026-11-02T10:02:00Z",
+      "by": {
+        "id": "tarek",
+        "name": "Tarek Aydin"
+      },
+      "kind": "text",
+      "text": "Die doppelte Buchung kommt vom Retry im Webhook. Schaut ihr kurz mit drauf? #T-ZP40"
+    },
+    {
+      "id": "mvyz0000-f6e5d4",
+      "project": "zahlungsportal",
+      "at": "2026-11-01T16:20:00Z",
+      "by": {
+        "id": "mira",
+        "name": "Mira Kowalski"
+      },
+      "kind": "call-ended",
+      "call": {
+        "id": "c-beispiel00",
+        "people": [
+          "Mira Kowalski",
+          "Lena Vogt"
+        ],
+        "seconds": 840,
+        "transcript": false
+      }
+    },
+    {
+      "id": "mvktcyw0-103",
+      "project": "zahlungsportal",
+      "at": "2026-10-23T10:15:00Z",
+      "by": {
+        "id": "jonas",
+        "name": "Jonas Brandt"
+      },
+      "kind": "text",
+      "text": "Lagerverwaltung hat die Playwright-Tests übernommen, läuft dort grün.",
+      "item": "conventions/playwright-tests"
+    },
+    {
+      "id": "mvhvvdxc-102",
+      "project": "zahlungsportal",
+      "at": "2026-10-21T09:02:00Z",
+      "by": {
+        "id": "lena",
+        "name": "Lena Vogt"
+      },
+      "kind": "text",
+      "text": "Mach ich heute Nachmittag."
+    },
+    {
+      "id": "mvhuddhc-101",
+      "project": "zahlungsportal",
+      "at": "2026-10-21T08:20:00Z",
+      "by": {
+        "id": "mira",
+        "name": "Mira Kowalski"
+      },
+      "kind": "text",
+      "text": "Danke! @Lena kannst du die Playwright-Konvention danach einmal gegenlesen?"
+    },
+    {
+      "id": "mvhu3340-100",
+      "project": "zahlungsportal",
+      "at": "2026-10-21T08:12:00Z",
+      "by": {
+        "id": "tarek",
+        "name": "Tarek Aydin"
+      },
+      "kind": "text",
+      "text": "Moin! Die e2e-review v3 ist drin. Die festen Wartezeiten fliegen jetzt raus.",
+      "item": "skills/e2e-review"
+    }
+  ],
+  "kundenportal": [
+    {
+      "id": "mv51wq80-105",
+      "project": "kundenportal",
+      "at": "2026-10-12T09:30:00Z",
+      "by": {
+        "id": "paul",
+        "name": "Paul Neumann"
+      },
+      "kind": "text",
+      "text": "Super, nehme ich gleich ins Kundenportal."
+    },
+    {
+      "id": "mv510ktc-104",
+      "project": "kundenportal",
+      "at": "2026-10-12T09:05:00Z",
+      "by": {
+        "id": "sofia",
+        "name": "Sofia Lindqvist"
+      },
+      "kind": "text",
+      "text": "Barrierefrei ist als Suite geteilt: a11y-check plus das Regelwerk.",
+      "item": "suites/barrierefrei"
+    }
+  ]
+}

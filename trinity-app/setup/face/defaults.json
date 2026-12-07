@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "on": true,
+    "model": "mpfb",
+    "pres": 88,
+    "surf": 100,
+    "eyes": 0,
+    "mouth": 0,
+    "nose": 100,
+    "flow": 100,
+    "size": 85,
+    "field": true,
+    "color": "tint",
+    "tint": "",
+    "expression": "neutral",
+    "moods": { "listen": "neugierig", "wait": "nachdenklich", "think": "nachdenklich", "work": "nachdenklich", "speak": "freundlich", "ask": "neugierig", "done": "freundlich", "error": "skeptisch" },
+    "lipsync": true,
+    "intro": true
+  },
+  "models": [
+    { "id": "mpfb", "name": "MPFB", "file": "mpfb.json", "source": "https://github.com/met4citizen/TalkingHead/tree/main/avatars", "licence": "CC0", "made": "entwicklung/face/face-from-glb.js mpfb.glb --head base --eyes high-poly --lids blink --blink 0.6" }
+  ],
+  "swatches": ["#dbeaf0", "#5fd4ff", "#7d8bff", "#b98bff", "#ff6f9c", "#ff8a4c", "#ffc95a", "#6dffb0"],
+  "phases": ["idle", "listen", "wait", "think", "work", "speak", "ask", "done", "error"],
+  "expressions": ["auto", "neutral", "freundlich", "neugierig", "nachdenklich", "skeptisch", "ueberrascht"],
+  "window": { "w": 451, "h": 625, "r": 18, "faceS": 230, "blur": 0, "minW": 300, "minH": 380, "room": "back", "faint": 60 },
+  "working": ["Combobulating", "Bamboozling", "Triangulating", "Noodling", "Percolating", "Kerfuffling", "Hullabalooing", "Flibbertigibbeting", "Shenaniganing", "Wibbling", "Befuddling", "Ruminating", "Whirring", "Dithering", "Tinkering", "Moseying", "Rummaging", "Spelunking", "Wrangling", "Zigzagging", "Untangling", "Pondering", "Fiddling", "Gobbledygooking", "Sleuthing", "Doodling", "Galumphing", "Skedaddling", "Brewing", "Unscrambling"]
+}

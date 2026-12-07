@@ -1,0 +1,9 @@
+{
+  "title": "Trinity listens",
+  "sentence": "Trinity reads along in the transcript, answers “Trinity, …” and tells you at the push of a button what was decided. You create proposed tasks with a yes.",
+  "place": ["side", "stage"],
+  "may": ["people", "send", "transcript", "ai", "tasks"],
+  "hosts": [],
+  "triggers": [],
+  "author": "Trinity"
+}

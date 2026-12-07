@@ -1,0 +1,63 @@
+{
+  "name": "Papier",
+  "fonts": {
+    "title": "\"Trinity Mode\", Georgia, serif",
+    "display": "\"Jost\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "body": "\"Jost\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "mono": "\"JetBrains Mono\", ui-monospace, Consolas, monospace",
+    "weight": 300,
+    "tracking": ".01em"
+  },
+  "brand": {
+    "accent": "#1db954"
+  },
+  "light": {
+    "bg": "#f8f6f1",
+    "surface": "#fffdf8",
+    "surface-2": "#efece4",
+    "line": "#e2ddd2",
+    "text": "#151412",
+    "text-2": "#57534b",
+    "text-3": "#716c62",
+    "accent-text": "#13823b",
+    "accent-hover": "#17a34a",
+    "on-accent": "#04170c",
+    "logo-mid": "#0a2a1f",
+    "logo-base": "#124a33",
+    "scrim": "rgba(21,20,18,.30)",
+    "scrim-soft": "rgba(21,20,18,.18)",
+    "shadow": "rgba(21,20,18,.10)",
+    "lead": "#6a4fc4",
+    "wire-1": "#2f6fdb",
+    "wire-2": "#1f8a5b",
+    "wire-3": "#7b5cd6",
+    "wire-4": "#d23f45",
+    "wire-5": "#b8860b",
+    "wire-6": "#7a756b"
+  },
+  "dark": {
+    "accent": "#1ed760",
+    "bg": "#121110",
+    "surface": "#1a1917",
+    "surface-2": "#22201d",
+    "line": "#2f2c28",
+    "text": "#f3f0e8",
+    "text-2": "#b7b1a6",
+    "text-3": "#928c81",
+    "accent-text": "#3be477",
+    "accent-hover": "#3be477",
+    "on-accent": "#04170c",
+    "logo-mid": "#1a4a36",
+    "logo-base": "#2a7550",
+    "scrim": "rgba(0,0,0,.55)",
+    "scrim-soft": "rgba(0,0,0,.40)",
+    "shadow": "rgba(0,0,0,.45)",
+    "lead": "#a892f0",
+    "wire-1": "#6ea2ff",
+    "wire-2": "#4cc38a",
+    "wire-3": "#a892f0",
+    "wire-4": "#ff6b70",
+    "wire-5": "#e5b84a",
+    "wire-6": "#a39d91"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Mnemorya",
+  "fonts": {
+    "title": "\"Manrope\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "display": "\"Manrope\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "body": "\"Manrope\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "mono": "\"JetBrains Mono\", ui-monospace, Consolas, monospace"
+  },
+  "brand": {
+    "accent": "#1db954"
+  },
+  "light": {
+    "bg": "#f2e6d0",
+    "surface": "#fdf3e0",
+    "surface-2": "#fff9ec",
+    "line": "#ddcba9",
+    "text": "#14202b",
+    "text-2": "#5f7386",
+    "text-3": "#8a9aad",
+    "accent-text": "#147c38",
+    "accent-hover": "#40c86e",
+    "on-accent": "#ffffff",
+    "logo-mid": "#0a2a1f",
+    "logo-base": "#124a33",
+    "scrim": "rgba(21,20,18,.30)",
+    "scrim-soft": "rgba(21,20,18,.18)",
+    "shadow": "rgba(21,20,18,.10)",
+    "lead": "#147c38",
+    "wire-1": "#2f6fdb",
+    "wire-2": "#1f8a5b",
+    "wire-3": "#7b5cd6",
+    "wire-4": "#d23f45",
+    "wire-5": "#40c86e",
+    "wire-6": "#7a756b"
+  },
+  "dark": {
+    "accent": "#1db954",
+    "bg": "#0a0a0b",
+    "surface": "#1c1c1e",
+    "surface-2": "#2c2c2e",
+    "line": "#3a3a3c",
+    "text": "#f2f2f7",
+    "text-2": "#8e8e93",
+    "text-3": "#636366",
+    "accent-text": "#50dc82",
+    "accent-hover": "#40c86e",
+    "on-accent": "#ffffff",
+    "logo-mid": "#1a4a36",
+    "logo-base": "#2a7550",
+    "scrim": "rgba(0,0,0,.55)",
+    "scrim-soft": "rgba(0,0,0,.40)",
+    "shadow": "rgba(0,0,0,.45)",
+    "lead": "#50dc82",
+    "wire-1": "#6ea2ff",
+    "wire-2": "#4cc38a",
+    "wire-3": "#a892f0",
+    "wire-4": "#ff6b70",
+    "wire-5": "#40c86e",
+    "wire-6": "#a39d91"
+  }
+}

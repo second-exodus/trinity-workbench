@@ -1,0 +1,106 @@
+{
+  "people": [
+    {
+      "id": "mira",
+      "name": "Mira Kowalski",
+      "handle": "mkowalski",
+      "role": "member",
+      "trades": [
+        "testing"
+      ],
+      "since": "2026-09-02T08:00:00Z",
+      "visible": true,
+      "bio": "Testet Bezahlwege im Kundenportal. Fragt mich zu Playwright.",
+      "cares": [
+        "testing/e2e-tests"
+      ]
+    },
+    {
+      "id": "jonas",
+      "name": "Jonas Brandt",
+      "handle": "jbrandt",
+      "role": "admin",
+      "trades": [
+        "engineering",
+        "devops"
+      ],
+      "since": "2026-08-01T08:00:00Z",
+      "visible": true,
+      "bio": "Release-Pipelines und Code-Review. Betreut, was in main landet.",
+      "cares": [
+        "engineering",
+        "devops"
+      ]
+    },
+    {
+      "id": "tarek",
+      "name": "Tarek Aydin",
+      "handle": "taydin",
+      "role": "member",
+      "trades": [
+        "backend"
+      ],
+      "since": "2026-08-14T08:00:00Z",
+      "visible": true,
+      "bio": "Schreibt die Tests, die sonst keiner schreibt.",
+      "cares": []
+    },
+    {
+      "id": "sofia",
+      "name": "Sofia Lindqvist",
+      "handle": "slindqvist",
+      "role": "member",
+      "trades": [
+        "frontend"
+      ],
+      "since": "2026-10-08T08:00:00Z",
+      "visible": true,
+      "bio": "Suche und Barrierefreiheit.",
+      "cares": [
+        "frontend/barrierefreiheit"
+      ]
+    },
+    {
+      "id": "lena",
+      "name": "Lena Vogt",
+      "handle": "lvogt",
+      "role": "member",
+      "trades": [
+        "testing"
+      ],
+      "since": "2026-07-30T08:00:00Z",
+      "visible": true,
+      "bio": "",
+      "cares": []
+    },
+    {
+      "id": "anke",
+      "name": "Anke Hoffmann",
+      "handle": "ahoffmann",
+      "role": "member",
+      "since": "2026-10-11T08:00:00Z",
+      "visible": true,
+      "bio": "Datenbanken, Migrationen, Lager.",
+      "cares": []
+    },
+    {
+      "id": "paul",
+      "name": "Paul Neumann",
+      "handle": "pneumann",
+      "role": "member",
+      "trades": [
+        "backend"
+      ],
+      "since": "2026-09-25T08:00:00Z",
+      "visible": false
+    },
+    {
+      "id": "rita",
+      "name": "Rita Becker",
+      "handle": "rbecker",
+      "role": "member",
+      "since": "2026-10-30T08:00:00Z",
+      "visible": false
+    }
+  ]
+}

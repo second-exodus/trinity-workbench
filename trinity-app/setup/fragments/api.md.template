@@ -1,0 +1,21 @@
+<!-- BEGIN:api -->
+
+## API tests: house rules
+
+- **Token:** the token comes from `{{API_TOKEN_HELPER}}`; a fixture fed by `global-setup.ts` injects it.
+- **Sending requests:** go through the `api` fixture — base URL and Bearer token are already set on it.
+- **Status:** assert the status code every time, as in `expect(response.status()).toBe(<code>)`.
+- **Response body:** each required field gets a `.toBeDefined()` check.
+- **Mode:** no test block without its mode guard, e.g. `utils.onlyFor('master')` or `utils.onlyFor('tenant01')`.
+- **Paths:** take endpoints from `<Module>Service.BASE_PATH` rather than writing them out by hand.
+
+The full set of patterns is described in `trinity-brain/conventions/api-test-patterns.md`.
+
+---
+
+## Running API tests
+
+- Whole API suite: `npx playwright test apitests/ --project=apitests --reporter=line`
+- Just one module: `npx playwright test apitests/<module>/ --project=apitests --reporter=line`
+
+<!-- END:api -->

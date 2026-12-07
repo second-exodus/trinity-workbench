@@ -1,0 +1,12 @@
+# {{name}}
+
+> {{desc}}
+
+## Önemli dosyalar
+
+- README.md: başlangıç noktası
+- docs/: dokümantasyon
+
+## Yapay zekâ için notlar
+
+- Alan terimleri: docs/GLOSSARY.md

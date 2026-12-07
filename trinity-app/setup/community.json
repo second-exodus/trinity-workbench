@@ -1,0 +1,4 @@
+{
+  "url": "https://community.trinity-universe.com",
+  "about": "The trinity-community every workbench knows from the start (we host it). A project changes it in config.json › community.url, a machine with TRINITY_COMMUNITY_URL (empty = none), a person under trinity-community › Einstellungen › Verbindung › Andere Adresse."
+}

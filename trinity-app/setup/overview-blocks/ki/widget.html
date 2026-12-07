@@ -1,0 +1,54 @@
+<style>
+  .ki { display: grid; cursor: pointer; }
+  .ki-r { display: grid; grid-template-columns: minmax(9em, 1.1fr) minmax(0, 3fr); gap: 4px 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .ki-r:last-child { border-bottom: 0; }
+  .ki-n { display: grid; min-width: 0; }
+  .ki-n b { font-weight: 600; color: var(--text); }
+  .ki-n code { font-family: var(--font-mono); font-size: .82em; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ki-c { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .ki-c .t-chip b { font-variant-numeric: tabular-nums; }
+  @media (max-width: 520px) { .ki-r { grid-template-columns: 1fr; } }
+</style>
+<div id="box" class="ki t-in"></div>
+<script>
+  // texts in the app's language; columns: de en es fr it pt ru tr ar hi ja ko zh
+  var L = ['de', 'en', 'es', 'fr', 'it', 'pt', 'ru', 'tr', 'ar', 'hi', 'ja', 'ko', 'zh'];
+  var R = {
+    tokens: ['≈ {n} Tokens beim Start', '≈ {n} tokens at start', '≈ {n} tokens al inicio', '≈ {n} tokens au démarrage', '≈ {n} token all’avvio', '≈ {n} tokens no início', '≈ {n} токенов при старте', 'başlangıçta ≈ {n} token', '≈ {n} رمزًا عند البدء', 'शुरुआत में ≈ {n} टोकन', '開始時 ≈ {n} トークン', '시작 시 ≈ {n} 토큰', '启动时 ≈ {n} 个 token'],
+    rules: ['{n} Regelwerke', '{n} rule sets', '{n} conjuntos de reglas', '{n} jeux de règles', '{n} set di regole', '{n} conjuntos de regras', '{n} наборов правил', '{n} kural seti', '{n} مجموعات قواعد', '{n} नियम-सेट', 'ルールセット {n}', '규칙 세트 {n}', '{n} 个规则集'],
+    skills: ['{n} Skills', '{n} skills', '{n} Skills', '{n} Skills', '{n} Skills', '{n} Skills', '{n} skills', '{n} skill', '{n} Skills', '{n} Skills', 'Skills {n}', 'Skills {n}', '{n} 个 Skills'],
+    agents: ['{n} Agents', '{n} agents', '{n} Agents', '{n} Agents', '{n} Agents', '{n} Agents', '{n} агентов', '{n} agent', '{n} Agents', '{n} Agents', 'Agents {n}', 'Agents {n}', '{n} 个 Agents'],
+    hooks: ['{n} Hooks', '{n} hooks', '{n} Hooks', '{n} Hooks', '{n} Hooks', '{n} Hooks', '{n} хуков', '{n} hook', '{n} Hooks', '{n} Hooks', 'Hooks {n}', 'Hooks {n}', '{n} 个 Hooks'],
+    mcp: ['{n} MCP-Server', '{n} MCP servers', '{n} servidores MCP', '{n} serveurs MCP', '{n} server MCP', '{n} servidores MCP', '{n} серверов MCP', '{n} MCP sunucusu', '{n} خوادم MCP', '{n} MCP सर्वर', 'MCP サーバー {n}', 'MCP 서버 {n}', '{n} 个 MCP 服务器'],
+    long: ['zu lang: {name} liest nur {max} Zeichen', 'too long: {name} reads only {max} characters', 'demasiado largo: {name} solo lee {max} caracteres', 'trop long : {name} ne lit que {max} caractères', 'troppo lungo: {name} legge solo {max} caratteri', 'demasiado longo: o {name} só lê {max} caracteres', 'слишком длинно: {name} читает только {max} символов', 'çok uzun: {name} yalnızca {max} karakter okur', 'طويل جدًا: يقرأ {name} {max} حرفًا فقط', 'बहुत लंबा: {name} केवल {max} अक्षर पढ़ता है', '長すぎます: {name} は {max} 文字しか読みません', '너무 깁니다: {name}는 {max}자만 읽습니다', '太长：{name} 只读取 {max} 个字符'],
+    missing: ['Datei fehlt noch', 'file missing', 'falta el archivo', 'fichier manquant', 'file mancante', 'ficheiro em falta', 'файла ещё нет', 'dosya yok', 'الملف غير موجود', 'फ़ाइल नहीं है', 'ファイルがありません', '파일이 없습니다', '文件缺失'],
+    none: ['Keine KI eingeschaltet. Einschalten unter Einstellungen › PFC.', 'No AI switched on. Switch one on in Settings › PFC.', 'Ninguna IA activada. Actívala en Configuración › PFC.', 'Aucune IA activée. Active-la dans Réglages › PFC.', 'Nessuna IA attiva. Attivala in Impostazioni › PFC.', 'Nenhuma IA ligada. Liga-a em Definições › PFC.', 'Ни один ИИ не включён. Включи в Настройки › PFC.', 'Açık yapay zekâ yok. Ayarlar › PFC’den aç.', 'لا يوجد ذكاء اصطناعي مفعّل. فعّله في الإعدادات › PFC.', 'कोई AI चालू नहीं। सेटिंग › PFC में चालू करें।', 'オンの AI はありません。設定 › PFC でオンにします。', '켜진 AI가 없습니다. 설정 › PFC에서 켜세요.', '没有开启的 AI。在 设置 › PFC 中开启。']
+  };
+  function say(k, v) {
+    var row = R[k], o = {}; L.forEach(function (l, i) { o[l] = row[i]; });
+    var s = trinity.text(o); for (var x in v || {}) s = s.split('{' + x + '}').join(v[x]); return s;
+  }
+  function chip(text, cls) { var c = document.createElement('span'); c.className = 't-chip' + (cls ? ' ' + cls : ''); c.textContent = text; return c; }
+  var box = document.getElementById('box');
+  box.addEventListener('click', function () { trinity.open(); });
+  trinity.data('ki').then(function (list) {
+    box.textContent = '';
+    if (!list.length) { var e = document.createElement('p'); e.className = 't-empty'; e.textContent = say('none'); box.appendChild(e); return; }
+    list.forEach(function (k) {
+      var r = document.createElement('div'); r.className = 'ki-r';
+      var n = document.createElement('span'); n.className = 'ki-n';
+      var b = document.createElement('b'); b.textContent = k.name; var p = document.createElement('code'); p.textContent = k.file.path;
+      n.appendChild(b); n.appendChild(p);
+      var c = document.createElement('span'); c.className = 'ki-c';
+      c.appendChild(chip(say('tokens', { n: trinity.number(Math.round(k.tokens / 100) * 100) }), 't-strong'));
+      if (!k.file.exists) c.appendChild(chip(say('missing'), 't-bad'));
+      if (k.file.limit && k.file.chars > k.file.limit) c.appendChild(chip(say('long', { name: k.name, max: trinity.number(k.file.limit) }), 't-bad'));
+      c.appendChild(chip(say('rules', { n: k.rules.length })));
+      if (k.skills) c.appendChild(chip(say('skills', { n: k.skills.n })));
+      if (k.agents) c.appendChild(chip(say('agents', { n: k.agents.n })));
+      if (k.hooks) c.appendChild(chip(say('hooks', { n: k.hooks.n })));
+      if (k.mcp) c.appendChild(chip(say('mcp', { n: k.mcp.n })));
+      r.appendChild(n); r.appendChild(c); box.appendChild(r);
+    });
+  }).catch(function (e) { box.textContent = e.message; });
+</script>

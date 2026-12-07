@@ -1,0 +1,19 @@
+Trinity's sounds
+
+wake.mp3     the sound of Trinity erwacht (components/TrinityAwake.js): ElevenLabs Sound Effects, idea "Hologramm",
+             take 2b of the design "Trinity erwacht" (trinity-design, screens/setup/stimme-und-toene.html)
+welcome.mp3  "Welcome to Trinity", spoken by the voice "Natasha - Sensual, Hypnotic and Playful" from the ElevenLabs
+             Voice Library (model eleven_multilingual_v2)
+
+Sounds for moments (core/sounds.js, docs/klaenge.md; design "Klänge für weitere Momente" in the same file),
+ElevenLabs Sound Effects, which take of the design:
+erledigt.mp3   take 1  a task moves to the last step of its flow, an Agent-Lauf ends green
+nachricht.mp3  take 1  someone writes to you, a new entry in Mitteilungen
+fehler.mp3     take 1  an Agent-Lauf fails, a command in the chat fails
+gesendet.mp3   take 1  a message or an order to the AI goes out
+zuhoeren.mp3   take 1  the microphone goes on, Trinity waits for your voice
+
+Made on 2026-11-24 by Second Exodus with ElevenLabs on a paid plan (Creator), which allows commercial use of the
+generated audio. Loudness matched with ffmpeg loudnorm (sound -16 LUFS, voice -16 LUFS, true peak -1.5 dB); the
+sounds for moments are matched to each other and kept quieter (about -20 to -23 LUFS), 1.5 s each.
+Part of Trinity; they follow Trinity's licence (see LICENSE in the Trinity folder).

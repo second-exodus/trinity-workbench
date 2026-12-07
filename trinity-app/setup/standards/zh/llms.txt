@@ -1,0 +1,12 @@
+# {{name}}
+
+> {{desc}}
+
+## 关键文件
+
+- README.md: 入口
+- docs/: 文档
+
+## 给 AI 的说明
+
+- 领域术语: docs/GLOSSARY.md

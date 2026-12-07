@@ -1,0 +1,4 @@
+{
+  "appDir": "trinity-app", "brainDir": "trinity-brain",
+  "memoryDir": "trinity-memory", "hostDir": ".."
+}

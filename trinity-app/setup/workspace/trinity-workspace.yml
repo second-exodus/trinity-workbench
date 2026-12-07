@@ -1,0 +1,107 @@
+# Trinity-Workspace: a task keeps working here, on its own branch ({{prefix}}<task>).
+# It starts only from the Trinity Workbench (Task › Keep it running), never on its own.
+# It pushes only to this branch and opens a pull request as a draft; people do the merge.
+#
+# Needs the repository secret ANTHROPIC_API_KEY (Settings › Secrets and variables › Actions).
+# Made by Trinity from trinity-app/setup/workspace/trinity-workspace.yml. You may change this file.
+name: Trinity-Workspace
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task, e.g. T-M2P9
+        required: true
+      folder:
+        description: Folder of the task in the repository
+        required: true
+      runs_folder:
+        description: Folder of the run summaries in the task
+        required: false
+        default: runs
+      auftrag:
+        description: What should happen in this run
+        required: true
+      agent:
+        description: File of the agent to work as (empty = none)
+        required: false
+        default: ''
+      turns:
+        description: At most this many turns
+        required: false
+        default: '60'
+      hours:
+        description: At most this many hours
+        required: false
+        default: '6'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: trinity-workspace-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  weiterarbeiten:
+    # only on a workspace branch, never on main
+    if: startsWith(github.ref_name, '{{prefix}}')
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(inputs.hours) * 60 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          claude_args: >-
+            --max-turns ${{ inputs.turns }}
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(npm test:*),Bash(npm run:*),Bash(node --test:*)"
+          prompt: |
+            You are working in a Trinity workspace on the task ${{ inputs.task }}.
+            Its folder is ${{ inputs.folder }}. First read all .md files there and the folder ${{ inputs.runs_folder }}/, if it exists.
+            Agent: ${{ inputs.agent }}
+            If a file is named above, read it and work in that role.
+
+            Assignment for this run:
+            ${{ inputs.auftrag }}
+
+            Rules:
+            - You are on the branch ${{ github.ref_name }}. Do not switch it and do not push; the workflow does that.
+            - Follow CLAUDE.md and the project's rules.
+            - Commit after each finished step: "workspace: ${{ inputs.task }} <what>".
+            - At the end, write ${{ inputs.folder }}/${{ inputs.runs_folder }}/<YYYY-MM-DD>-workspace.md:
+              what is done, what is open, which checks are green or red. Commit it.
+
+      - name: Save
+        if: always()
+        env:
+          TASK: ${{ inputs.task }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "trinity-workspace"
+          git config user.email "trinity-workspace@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -q -m "workspace: $TASK rest of the run"
+          git push origin "HEAD:refs/heads/$BRANCH"
+
+      - name: Pull Request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TASK: ${{ inputs.task }}
+          FOLDER: ${{ inputs.folder }}
+          RUNS_FOLDER: ${{ inputs.runs_folder }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')" ]; then
+            echo "Pull request is already open."
+          else
+            printf 'Workspace run for %s.\n\nSummary: `%s/%s/`\n\nPeople merge it after the review.\n' "$TASK" "$FOLDER" "$RUNS_FOLDER" > pr.md
+            gh pr create --draft --head "$BRANCH" --title "$TASK: Workspace" --body-file pr.md || echo "No pull request: nothing new on $BRANCH."
+          fi

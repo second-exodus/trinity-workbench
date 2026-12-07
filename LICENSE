@@ -1,0 +1,128 @@
+Trinity Workbench – Lizenz / Licence, Version 1.1 (20. November 2026)
+
+Copyright (c) 2026 Second-Exodus, Inhaber / owner Jean-Noel Honisch.
+Alle Rechte vorbehalten, soweit unten nichts anderes steht. / All rights reserved except as stated below.
+
+DEUTSCH
+
+Trinity Workbench ist kostenlos, aber keine Open-Source-Software. Sie bleibt Eigentum von
+Second-Exodus, Inhaber Jean-Noel Honisch ("Rechteinhaber").
+
+1. Geltung
+Diese Lizenz gilt für die Trinity Workbench einschließlich Quellcode, Dokumentation, Skills,
+Vorlagen und Grafiken ("Software"). Mit der Nutzung nimmst du sie an. Bestandteile Dritter
+unterliegen ihren eigenen Lizenzen (siehe THIRD-PARTY-NOTICES.md und die Lizenzdateien neben diesen
+Bestandteilen).
+
+2. Was du kostenlos darfst
+a) Die Software herunterladen, klonen, installieren und auf beliebig vielen Geräten nutzen.
+b) Sie privat und in Unternehmen nutzen, auch für kommerzielle Projekte.
+c) Sie für die eigene Nutzung anpassen. Bei Unternehmen gilt die Nutzung innerhalb des eigenen
+   Unternehmens als eigene Nutzung.
+d) Die unveränderte Software mit dieser Lizenz kostenlos an andere weitergeben.
+
+3. Was dir gehört
+Was du mit der Software erstellst, gehört dir: deine Projektdateien, Aufgaben, Regeln und die
+Ergebnisse deiner Arbeit. Dateien, die die Software in dein Projekt kopiert, zum Beispiel Skills
+und Vorlagen, darfst du dort nutzen, ändern und als Teil deines Projekts weitergeben. Einzeln oder
+gesammelt verkaufen darfst du sie nicht.
+
+4. Was du nicht darfst
+a) Die Software verkaufen, vermieten oder gegen Entgelt weitergeben.
+b) Veränderte Fassungen an andere weitergeben oder veröffentlichen.
+c) Die Software unter einem anderen Namen herausbringen oder Urheber- und Lizenzhinweise entfernen.
+d) Die Software als Dienst für andere betreiben.
+e) Den Code ganz oder teilweise verwenden, auch mit Hilfe von KI, um ein konkurrierendes Produkt
+   zu erstellen.
+f) Die Software oder Teile davon zum Training, Feinabstimmen oder Bewerten von KI-Modellen
+   verwenden oder in Datensammlungen dafür aufnehmen.
+
+5. Gesetzliche Rechte
+Rechte, die dir das Gesetz zwingend gibt, bleiben unberührt, insbesondere Sicherungskopien, die
+Berichtigung von Fehlern und das Untersuchen der Funktionsweise (§§ 69d, 69e UrhG).
+
+6. Beiträge
+Schickst du dem Rechteinhaber Vorschläge, Fehlerberichte oder Code, darf er sie ohne Gegenleistung,
+zeitlich unbegrenzt und übertragbar nutzen, ändern und in die Software aufnehmen. Einen Anspruch
+auf Übernahme gibt es nicht.
+
+7. Kein Anspruch auf Leistungen
+Die Software ist kostenlos. Es gibt keinen Anspruch auf Updates, Hilfe oder Weiterentwicklung.
+Spätere Versionen können andere Bedingungen haben. Eine bereits erhaltene Version darfst du weiter
+nach dieser Lizenz nutzen.
+
+8. Haftung
+Die Software steuert KI-Werkzeuge, die Dateien ändern und Befehle ausführen können. Prüfe ihre
+Ergebnisse und sichere deine Daten. Der Rechteinhaber haftet nur bei Vorsatz und grober
+Fahrlässigkeit. Unberührt bleiben die Haftung für arglistig verschwiegene Mängel, für Schäden aus
+der Verletzung von Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz.
+
+9. Ende
+Verstößt du gegen diese Lizenz und behebst das nicht innerhalb von 30 Tagen nach einer Aufforderung,
+endet dein Nutzungsrecht.
+
+10. Recht
+Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Zwingende Verbraucherschutzvorschriften
+deines Wohnsitzstaates bleiben unberührt.
+
+Kontakt: siehe Impressum auf trinity-universe.com.
+
+ENGLISH (convenience translation; the German text prevails)
+
+Trinity Workbench is free of charge but is not open-source software. It remains the property of
+Second-Exodus, owner Jean-Noel Honisch ("Rights Holder").
+
+1. Scope
+This licence covers Trinity Workbench including source code, documentation, skills, templates and
+graphics ("Software"). By using it you accept this licence. Third-party components are subject to
+their own licences (see THIRD-PARTY-NOTICES.md and the licence files next to those components).
+
+2. What you may do free of charge
+a) Download, clone, install and use the Software on any number of devices.
+b) Use it privately and in companies, including for commercial projects.
+c) Adapt it for your own use. For a company, use within that company counts as its own use.
+d) Pass on the unmodified Software with this licence to others free of charge.
+
+3. What is yours
+What you create with the Software is yours: your project files, tasks, rules and work results.
+Files the Software copies into your project, such as skills and templates, may be used and changed
+there and passed on as part of your project. You may not sell them individually or as a collection.
+
+4. What you may not do
+a) Sell or rent the Software or pass it on for payment.
+b) Pass on or publish modified versions.
+c) Release the Software under another name or remove copyright and licence notices.
+d) Operate the Software as a service for others.
+e) Use the code, in whole or in part, including with the help of AI, to create a competing product.
+f) Use the Software or parts of it to train, fine-tune or evaluate AI models, or include it in
+   datasets for that purpose.
+
+5. Statutory rights
+Rights you have under mandatory law remain unaffected, in particular backup copies, correcting
+errors and studying how the Software works (sections 69d, 69e of the German Copyright Act).
+
+6. Contributions
+If you send the Rights Holder suggestions, bug reports or code, the Rights Holder may use, change
+and include them in the Software without payment, without time limit and transferably. There is no
+claim to have them included.
+
+7. No claim to services
+The Software is free of charge. There is no claim to updates, support or further development. Later
+versions may have different terms. You may keep using a version you already received under this
+licence.
+
+8. Liability
+The Software controls AI tools that can change files and run commands. Check their results and back
+up your data. The Rights Holder is liable only for intent and gross negligence. Liability for
+fraudulently concealed defects, for injury to life, body or health and under the German Product
+Liability Act remains unaffected.
+
+9. Termination
+If you breach this licence and do not remedy the breach within 30 days of being asked to, your right
+to use the Software ends.
+
+10. Governing law
+German law applies, excluding the UN Convention on Contracts for the International Sale of Goods.
+Mandatory consumer protection rules of your country of residence remain unaffected.
+
+Contact: see the legal notice on trinity-universe.com.

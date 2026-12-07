@@ -1,0 +1,12 @@
+# {{name}}
+
+> {{desc}}
+
+## Key files
+
+- README.md: entry point
+- docs/: documentation
+
+## Notes for AI
+
+- Domain terms: docs/GLOSSARY.md

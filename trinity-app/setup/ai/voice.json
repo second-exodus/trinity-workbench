@@ -1,0 +1,43 @@
+{
+  "settings": {
+    "mode": "parts",
+    "hear": { "via": "browser", "model": "gpt-4o-mini-transcribe" },
+    "think": { "conn": "", "model": "" },
+    "speak": { "via": "browser", "model": "gpt-4o-mini-tts", "voice": "marin", "browserVoice": "", "elModel": "eleven_multilingual_v2", "elVoice": "PB6BdkFkZLbI39GHdnbQ", "elName": "" },
+    "realtime": { "conn": "", "model": "gpt-realtime-2.1", "voice": "marin", "transcribe": "gpt-4o-mini-transcribe" }
+  },
+  "choices": {
+    "hearModels": ["gpt-4o-mini-transcribe", "gpt-4o-transcribe", "whisper-1"],
+    "speakModels": ["gpt-4o-mini-tts", "tts-1", "tts-1-hd"],
+    "realtimeModels": ["gpt-realtime-2.1", "gpt-realtime-2", "gpt-realtime"],
+    "voices": ["marin", "cedar", "alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse"],
+    "elevenModels": [{ "id": "eleven_multilingual_v2", "take": "A" }, { "id": "eleven_v3", "take": "B" }],
+    "elevenVoices": [
+      { "key": "natasha", "id": "PB6BdkFkZLbI39GHdnbQ", "name": "Natasha" },
+      { "key": "serafina", "id": "4tRn1lSkEn13EVTuqb0g", "name": "Serafina" },
+      { "key": "ivanna", "id": "tQ4MEZFJOzsahSEEZtHK", "name": "Ivanna" },
+      { "key": "jean", "id": "eVItLK1UvXctxuaRV2Oq", "name": "Jean" },
+      { "key": "aria", "id": "TC0Zp7WVFzhA8zpTlRqV", "name": "Aria" },
+      { "key": "hope", "id": "WAhoMTNdLdMoq1j3wf3I", "name": "Hope" }
+    ],
+    "voiceKinds": {"marin": "female", "cedar": "male", "alloy": "neutral", "ash": "male", "ballad": "male", "coral": "female", "echo": "male", "sage": "female", "shimmer": "female", "verse": "male"},
+    "browserFemale": ["female", "Seraphina", "Katja", "Amala", "Louisa", "Maja", "Tanja", "Hedda", "Elke", "Klarissa", "Google Deutsch", "Ava", "Emma", "Jenny", "Aria", "Michelle", "Zira", "Google US English", "Sonia", "Libby", "Denise", "Vivienne", "Eloise", "Julie", "Elvira", "Ximena", "Helena", "Elsa", "Isabella", "Francisca", "Raquel", "Svetlana", "Dariya", "Emel", "Swara", "Xiaoxiao", "Xiaoyi", "Huihui", "Nanami", "Ayumi", "SunHi", "Zariyah", "Hoda", "Samantha", "Karen", "Anna", "Amelie", "Amélie", "Alice", "Monica", "Mónica", "Paulina", "Luciana", "Milena", "Yelda", "Lekha", "Ting-Ting", "Kyoko", "Yuna", "Mariam"],
+    "browserMale": ["male", "Conrad", "Killian", "Florian", "Bernd", "Christoph", "Ralf", "Klaus", "Stefan", "Andrew", "Brian", "Guy", "Christopher", "Eric", "Roger", "Steffan", "David", "Mark", "Ryan", "Thomas", "Henri", "Remy", "Alvaro", "Diego", "Antonio", "Duarte", "Dmitry", "Ahmet", "Madhur", "Yunxi", "Keita", "InJoon", "Hamed", "Daniel", "Markus", "Yannick", "Jorge", "Juan", "Luca", "Yuri", "Otoya"]
+  },
+  "paths": {
+    "speak": "/audio/speech",
+    "hear": "/audio/transcriptions",
+    "realtimeKey": "/realtime/client_secrets",
+    "realtimeCall": "/realtime/calls",
+    "eleven": {
+      "key": "ELEVENLABS_API_KEY",
+      "base": "https://api.elevenlabs.io",
+      "speak": "/v1/text-to-speech/{voice}?output_format=mp3_44100_128",
+      "voices": "/v1/voices",
+      "voice": "/v1/voices/{voice}",
+      "shared": "/v1/shared-voices",
+      "sampleHosts": ["storage.googleapis.com/eleven-public-prod/", "*.elevenlabs.io/"]
+    }
+  },
+  "welcome": { "text": "Welcome to Trinity.", "voice": "PB6BdkFkZLbI39GHdnbQ", "model": "eleven_multilingual_v2" }
+}

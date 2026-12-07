@@ -1,0 +1,48 @@
+<!-- BEGIN:ui -->
+
+## UI tests: house rules
+
+| Topic | Rule |
+|-------|------|
+| Signing in | Go through `{{LOGIN_HELPER}}` every time; a hand-written login flow is not allowed |
+| UI language | In a multi-language app, open every UI test with a call to `{{LANG_HELPER}}` |
+| Waiting | After a click, wait with `waitForLoadState('networkidle')`; `waitForTimeout()` is off-limits |
+| Test data names | Build them as `"Name-" + {{DATE_HELPER}}` instead of fixed literals |
+| Final check | Each test ends on an `expect(...).toBeVisible()` assertion |
+| Clean-up | Deleting belongs in its own `c-delete.spec.ts`, never inside the test that creates |
+
+### Spec file names
+
+Stick to exactly these names per module:
+
+- `a-create.spec.ts` for creating
+- `b-edit.spec.ts` for editing
+- `c-delete.spec.ts` for deleting
+- `visibility.spec.ts` for visibility and permission checks
+
+---
+
+## Choosing selectors
+
+Prefer them in this order, left first:
+`getByRole` → `getByLabel` → `getByPlaceholder` → `getByText` → `getByTestId` → plain CSS (last resort only).
+
+The complete rule set lives in `trinity-brain/conventions/selector-patterns.md`.
+
+---
+
+## How Playwright is set up
+
+- Configured projects: `ui-chromium`, `ui-firefox`, `webkit` and `apitests`
+- Tests run one after another — parallel runs are switched off (`workers: 1`)
+- Each test may take up to 60 seconds
+- Report formats produced: HTML, JUnit XML, JSON and the list output
+
+---
+
+## Running UI tests
+
+- Whole UI suite: `npx playwright test uitests/ --project=ui-chromium --reporter=line`
+- Just one module: `npx playwright test uitests/<module>/ --project=ui-chromium --reporter=line`
+
+<!-- END:ui -->

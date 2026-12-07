@@ -1,0 +1,162 @@
+{
+  "projects": [
+    {
+      "id": "zahlungsportal",
+      "name": "Zahlungsportal",
+      "sentence": "Kundinnen und Kunden bezahlen Rechnungen online, per Karte oder Lastschrift.",
+      "description": "Das Portal hinter dem Bezahlen-Knopf in jeder Rechnungs-Mail. Es prüft die Rechnung, leitet zum Zahlungsanbieter weiter und meldet den Eingang an die Buchhaltung.",
+      "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+      "branch": "main",
+      "topics": [
+        "testing/e2e-tests",
+        "devops/pipelines"
+      ],
+      "people": [
+        "Lena Vogt",
+        "Tarek Aydin",
+        "Jonas Brandt",
+        "Mira Kowalski"
+      ],
+      "contents": {
+        "skills": [
+          "e2e-review",
+          "rechnung-pruefen",
+          "release-notes"
+        ],
+        "rules": [
+          "Sicherheit",
+          "Code-Review"
+        ],
+        "conventions": [
+          "Commit-Nachrichten",
+          "Playwright-Tests"
+        ],
+        "agents": [
+          "Tester"
+        ],
+        "hooks": [
+          "Vor dem Commit testen"
+        ]
+      },
+      "state": {
+        "lastActivity": "2026-10-21T09:12:00Z",
+        "openTasks": 7
+      },
+      "addedAt": "2026-10-02T08:00:00Z",
+      "cover": {
+        "hash": "caabf8facc773c98082552516247c00df0f6bc7264eb2d009fb033932be62abb",
+        "mime": "image/webp",
+        "size": 48730
+      }
+    },
+    {
+      "id": "kundenportal",
+      "name": "Kundenportal",
+      "sentence": "Verträge, Rechnungen und Adressdaten an einem Ort, für alle Kundinnen und Kunden.",
+      "description": "Login mit Kundennummer, danach Verträge ansehen, Adresse ändern und Rechnungen herunterladen. Teilt sich die Tests mit dem Zahlungsportal.",
+      "repo": "https://github.com/musterfirma/kundenportal",
+      "branch": "main",
+      "topics": [
+        "testing/e2e-tests/playwright",
+        "frontend/barrierefreiheit"
+      ],
+      "people": [
+        "Mira Kowalski",
+        "Paul Neumann",
+        "Sofia Lindqvist"
+      ],
+      "contents": {
+        "skills": [
+          "e2e-review",
+          "a11y-check"
+        ],
+        "rules": [
+          "Barrierefreiheit"
+        ],
+        "conventions": [
+          "Komponenten benennen"
+        ],
+        "agents": [
+          "Tester",
+          "Designer"
+        ],
+        "hooks": []
+      },
+      "state": {
+        "lastActivity": "2026-10-20T15:40:00Z",
+        "openTasks": 12
+      },
+      "addedAt": "2026-10-09T10:30:00Z",
+      "cover": {
+        "hash": "24328dd18af61934f09f187b35cb817d2e0358f73ba1821ef657db26619cade2",
+        "mime": "image/webp",
+        "size": 45258
+      }
+    },
+    {
+      "id": "lagerverwaltung",
+      "name": "Lagerverwaltung",
+      "sentence": "Bestände, Wareneingang und Inventur für die drei Lager der Firma.",
+      "description": "Ältere .NET-Anwendung, die schrittweise auf neue Schnittstellen umgestellt wird. Das Team nutzt Trinity vor allem für Aufgaben und Konventionen.",
+      "repo": "https://gitlab.musterfirma.example/logistik/lagerverwaltung",
+      "branch": "develop",
+      "topics": [
+        "backend/dotnet",
+        "testing/unit-tests"
+      ],
+      "people": [
+        "Jonas Brandt",
+        "Anke Hoffmann"
+      ],
+      "contents": {
+        "skills": [
+          "migration-planen"
+        ],
+        "rules": [
+          "Code-Review"
+        ],
+        "conventions": [
+          "C#-Namen",
+          "Commit-Nachrichten"
+        ],
+        "agents": [],
+        "hooks": [
+          "Build vor dem Push"
+        ]
+      },
+      "state": {
+        "lastActivity": "2026-10-17T11:05:00Z",
+        "openTasks": 4
+      },
+      "addedAt": "2026-09-28T13:15:00Z"
+    },
+    {
+      "id": "intranet-suche",
+      "name": "Intranet-Suche",
+      "sentence": "Eine Suche über Wiki, Dateiablage und Tickets im Intranet.",
+      "description": "Neu gestartet. Noch wenig Inhalt, aber schon mit eigenem Skill für Suchqualität.",
+      "repo": "https://github.com/musterfirma/intranet-suche",
+      "branch": "main",
+      "topics": [
+        "backend/suche"
+      ],
+      "people": [
+        "Sofia Lindqvist"
+      ],
+      "contents": {
+        "skills": [
+          "suchqualitaet-messen"
+        ],
+        "rules": [],
+        "conventions": [],
+        "agents": [],
+        "hooks": []
+      },
+      "state": {
+        "lastActivity": "2026-10-21T07:30:00Z",
+        "openTasks": 2
+      },
+      "addedAt": "2026-10-20T16:00:00Z"
+    }
+  ]
+}

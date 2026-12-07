@@ -1,0 +1,36 @@
+{
+  "setup": {
+    "adapter": "direct",
+    "max": 5,
+    "transcript": true
+  },
+  "calls": {
+    "zahlungsportal": [
+      {
+        "id": "c-beispiel01",
+        "project": "zahlungsportal",
+        "task": "T-ZP40",
+        "by": {
+          "id": "lena",
+          "name": "Lena Vogt"
+        },
+        "at": "2026-11-02T10:04:30Z",
+        "people": [
+          {
+            "id": "lena",
+            "name": "Lena Vogt",
+            "since": "2026-11-02T10:04:30Z",
+            "agreed": false
+          },
+          {
+            "id": "tarek",
+            "name": "Tarek Aydin",
+            "since": "2026-11-02T10:05:10Z",
+            "agreed": false
+          }
+        ],
+        "transcript": "off"
+      }
+    ]
+  }
+}

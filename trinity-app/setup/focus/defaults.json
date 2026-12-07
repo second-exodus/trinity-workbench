@@ -1,0 +1,674 @@
+{
+  "profiles": [
+    {
+      "id": "klassisch",
+      "name": "Classic",
+      "focus": 25,
+      "short": 5,
+      "long": 15,
+      "rounds": 4,
+      "pause": "quiet",
+      "music": {
+        "focus": "ruhig",
+        "short": "kurze-pause",
+        "long": "durchatmen"
+      }
+    },
+    {
+      "id": "tiefe-arbeit",
+      "name": "Deep work",
+      "focus": 50,
+      "short": 10,
+      "long": 30,
+      "rounds": 3,
+      "pause": "off",
+      "music": {
+        "focus": "tief",
+        "short": "",
+        "long": "durchatmen"
+      }
+    },
+    {
+      "id": "review-sprint",
+      "name": "Review sprint",
+      "focus": 15,
+      "short": 3,
+      "long": 10,
+      "rounds": 6,
+      "pause": "quiet",
+      "music": {
+        "focus": "wach",
+        "short": "kurze-pause",
+        "long": "*"
+      }
+    }
+  ],
+  "playlists": [
+    {
+      "id": "ruhig",
+      "name": "Calm",
+      "songs": [
+        "regen",
+        "kaffee",
+        "nachtzug",
+        "morgenlicht",
+        "stadt",
+        "spaet"
+      ]
+    },
+    {
+      "id": "tief",
+      "name": "Deep",
+      "songs": [
+        "nachtzug",
+        "regen",
+        "bibliothek",
+        "hafen"
+      ]
+    },
+    {
+      "id": "wach",
+      "name": "Awake",
+      "songs": [
+        "kaffee",
+        "morgenlicht",
+        "stadt"
+      ]
+    },
+    {
+      "id": "kurze-pause",
+      "name": "Short break",
+      "songs": [
+        "tee",
+        "sonntag",
+        "waldweg"
+      ]
+    },
+    {
+      "id": "durchatmen",
+      "name": "Breathe",
+      "songs": [
+        "wolken",
+        "bibliothek",
+        "hafen"
+      ]
+    }
+  ],
+  "active": "klassisch",
+  "songs": [
+    {
+      "id": "regen",
+      "name": "Rain on the window",
+      "kind": "gen",
+      "gen": {
+        "bpm": 70,
+        "root": 57,
+        "chords": [
+          [
+            0,
+            4,
+            7,
+            11
+          ],
+          [
+            -3,
+            0,
+            4,
+            7
+          ],
+          [
+            -7,
+            -3,
+            0,
+            4
+          ],
+          [
+            -5,
+            -1,
+            2,
+            5
+          ]
+        ],
+        "rain": 0.35,
+        "crackle": 0.25,
+        "drums": 0.55,
+        "warmth": 900
+      }
+    },
+    {
+      "id": "kaffee",
+      "name": "Coffee at four",
+      "kind": "gen",
+      "gen": {
+        "bpm": 78,
+        "root": 60,
+        "chords": [
+          [
+            2,
+            5,
+            9,
+            12
+          ],
+          [
+            7,
+            11,
+            14,
+            17
+          ],
+          [
+            0,
+            4,
+            7,
+            11
+          ],
+          [
+            9,
+            12,
+            16,
+            19
+          ]
+        ],
+        "rain": 0,
+        "crackle": 0.35,
+        "drums": 0.7,
+        "warmth": 1300
+      }
+    },
+    {
+      "id": "nachtzug",
+      "name": "Night train north",
+      "kind": "gen",
+      "gen": {
+        "bpm": 64,
+        "root": 55,
+        "chords": [
+          [
+            0,
+            3,
+            7,
+            10
+          ],
+          [
+            -4,
+            0,
+            3,
+            7
+          ],
+          [
+            -2,
+            2,
+            5,
+            9
+          ],
+          [
+            -7,
+            -4,
+            0,
+            3
+          ]
+        ],
+        "rain": 0.15,
+        "crackle": 0.2,
+        "drums": 0.4,
+        "warmth": 700
+      }
+    },
+    {
+      "id": "morgenlicht",
+      "name": "Morning light",
+      "kind": "gen",
+      "gen": {
+        "bpm": 82,
+        "root": 62,
+        "chords": [
+          [
+            0,
+            4,
+            7,
+            11
+          ],
+          [
+            5,
+            9,
+            12,
+            16
+          ],
+          [
+            2,
+            5,
+            9,
+            12
+          ],
+          [
+            7,
+            11,
+            14,
+            17
+          ]
+        ],
+        "rain": 0,
+        "crackle": 0.2,
+        "drums": 0.6,
+        "warmth": 1500
+      }
+    },
+    {
+      "id": "bibliothek",
+      "name": "Quiet library",
+      "kind": "gen",
+      "gen": {
+        "bpm": 60,
+        "root": 53,
+        "chords": [
+          [
+            0,
+            4,
+            7,
+            11
+          ],
+          [
+            -1,
+            2,
+            5,
+            9
+          ],
+          [
+            -3,
+            0,
+            4,
+            7
+          ],
+          [
+            -5,
+            -1,
+            2,
+            5
+          ]
+        ],
+        "rain": 0,
+        "crackle": 0.15,
+        "drums": 0.15,
+        "warmth": 800
+      }
+    },
+    {
+      "id": "sonntag",
+      "name": "Sunday morning",
+      "kind": "gen",
+      "gen": {
+        "bpm": 74,
+        "root": 58,
+        "chords": [
+          [
+            0,
+            4,
+            9,
+            12
+          ],
+          [
+            -3,
+            0,
+            4,
+            7
+          ],
+          [
+            2,
+            5,
+            9,
+            12
+          ],
+          [
+            -5,
+            -1,
+            2,
+            7
+          ]
+        ],
+        "rain": 0.1,
+        "crackle": 0.3,
+        "drums": 0.5,
+        "warmth": 1100
+      }
+    },
+    {
+      "id": "hafen",
+      "name": "Harbor at night",
+      "kind": "gen",
+      "gen": {
+        "bpm": 66,
+        "root": 52,
+        "chords": [
+          [
+            0,
+            3,
+            7,
+            10
+          ],
+          [
+            -2,
+            2,
+            5,
+            9
+          ],
+          [
+            -4,
+            0,
+            3,
+            7
+          ],
+          [
+            -5,
+            -2,
+            2,
+            5
+          ]
+        ],
+        "rain": 0.4,
+        "crackle": 0.15,
+        "drums": 0.35,
+        "warmth": 650
+      }
+    },
+    {
+      "id": "tee",
+      "name": "Green tea",
+      "kind": "gen",
+      "gen": {
+        "bpm": 68,
+        "root": 60,
+        "chords": [
+          [
+            0,
+            2,
+            7,
+            11
+          ],
+          [
+            5,
+            9,
+            12,
+            14
+          ],
+          [
+            -3,
+            0,
+            4,
+            7
+          ],
+          [
+            2,
+            5,
+            9,
+            12
+          ]
+        ],
+        "rain": 0,
+        "crackle": 0.1,
+        "drums": 0.25,
+        "warmth": 1000
+      }
+    },
+    {
+      "id": "stadt",
+      "name": "City in the rain",
+      "kind": "gen",
+      "gen": {
+        "bpm": 84,
+        "root": 57,
+        "chords": [
+          [
+            0,
+            3,
+            7,
+            10
+          ],
+          [
+            5,
+            8,
+            12,
+            15
+          ],
+          [
+            -2,
+            2,
+            5,
+            9
+          ],
+          [
+            3,
+            7,
+            10,
+            14
+          ]
+        ],
+        "rain": 0.5,
+        "crackle": 0.2,
+        "drums": 0.75,
+        "warmth": 1200
+      }
+    },
+    {
+      "id": "wolken",
+      "name": "Drifting clouds",
+      "kind": "gen",
+      "gen": {
+        "bpm": 56,
+        "root": 55,
+        "chords": [
+          [
+            0,
+            4,
+            7,
+            11
+          ],
+          [
+            -5,
+            -1,
+            2,
+            7
+          ],
+          [
+            -3,
+            0,
+            4,
+            9
+          ],
+          [
+            -7,
+            -3,
+            0,
+            4
+          ]
+        ],
+        "rain": 0.2,
+        "crackle": 0.1,
+        "drums": 0,
+        "warmth": 750
+      }
+    },
+    {
+      "id": "waldweg",
+      "name": "Forest path",
+      "kind": "gen",
+      "gen": {
+        "bpm": 72,
+        "root": 59,
+        "chords": [
+          [
+            0,
+            4,
+            7,
+            9
+          ],
+          [
+            -3,
+            0,
+            4,
+            7
+          ],
+          [
+            5,
+            9,
+            12,
+            16
+          ],
+          [
+            -1,
+            2,
+            5,
+            9
+          ]
+        ],
+        "rain": 0.05,
+        "crackle": 0.25,
+        "drums": 0.45,
+        "warmth": 950
+      }
+    },
+    {
+      "id": "spaet",
+      "name": "Late at the office",
+      "kind": "gen",
+      "gen": {
+        "bpm": 76,
+        "root": 54,
+        "chords": [
+          [
+            0,
+            3,
+            7,
+            10
+          ],
+          [
+            -4,
+            0,
+            3,
+            7
+          ],
+          [
+            1,
+            5,
+            8,
+            12
+          ],
+          [
+            -2,
+            1,
+            5,
+            8
+          ]
+        ],
+        "rain": 0,
+        "crackle": 0.3,
+        "drums": 0.6,
+        "warmth": 900
+      }
+    }
+  ],
+  "limits": {
+    "focus": [
+      1,
+      180
+    ],
+    "short": [
+      1,
+      60
+    ],
+    "long": [
+      1,
+      90
+    ],
+    "rounds": [
+      1,
+      12
+    ]
+  },
+  "pauses": [
+    "quiet",
+    "off",
+    "same"
+  ],
+  "elevenlabs": {
+    "key": "ELEVENLABS_API_KEY",
+    "url": "https://api.elevenlabs.io/v1/music",
+    "seconds": 120,
+    "prompt": "Soothing lo-fi hip hop for focused work: soft Rhodes chords, warm vinyl crackle, gentle laid-back drums, no vocals, calm and steady."
+  },
+  "sounds": [
+    "schale",
+    "holz",
+    "glocke",
+    "auf",
+    "aus",
+    "datei"
+  ],
+  "actions": [
+    "musik",
+    "seite",
+    "werkzeug",
+    "sagt",
+    "schliessen",
+    "zurueck"
+  ],
+  "prefs": {
+    "toene": {
+      "focus": {
+        "sound": "schale",
+        "volume": 0.7
+      },
+      "short": {
+        "sound": "holz",
+        "volume": 0.7
+      },
+      "long": {
+        "sound": "glocke",
+        "volume": 0.7
+      },
+      "done": {
+        "sound": "auf",
+        "volume": 0.7
+      }
+    },
+    "pausen": {
+      "profile": "",
+      "start": [],
+      "end": []
+    },
+    "board": {
+      "cols": "runden",
+      "flow": "",
+      "drag": "note",
+      "to": "",
+      "clear": "day"
+    },
+    "anzeige": {
+      "where": "app",
+      "end": "modal",
+      "wait": false,
+      "more": true,
+      "warn": false,
+      "fly": true
+    },
+    "kreis": {
+      "stil": "wolke",
+      "punkte": 120,
+      "ausschlag": 60,
+      "glaette": 65,
+      "groesse": 45,
+      "drehung": 12,
+      "feder": 55,
+      "fluss": 50,
+      "umgebung": 35,
+      "fortschritt": "punkte",
+      "farbe": "tinte",
+      "pause": "atem"
+    }
+  },
+  "window": {
+    "title": "Trinity Fokus",
+    "size": {
+      "w": 300,
+      "h": 360
+    }
+  }
+}

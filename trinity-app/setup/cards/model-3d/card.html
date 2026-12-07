@@ -1,0 +1,57 @@
+<style>
+  .m3 { display: grid; gap: .5em; }
+  .m3-view { position: relative; height: 18em; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface-2); touch-action: none; }
+  .m3-view canvas { display: block; width: 100%; height: 100%; }
+  .m3-foot { display: flex; justify-content: space-between; gap: .6em; flex-wrap: wrap; }
+</style>
+<div class="m3">
+  <h3 id="t" hidden></h3>
+  <div class="m3-view" id="view"><div class="t-empty" id="msg"></div></div>
+  <div class="m3-foot"><small class="t-hint" id="how"></small><small class="t-hint" id="info"></small></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+<script>
+  var T = {
+    load: { de: 'Lädt …', en: 'Loading …' },
+    how: { de: 'Ziehen = drehen · Rad = zoomen', en: 'Drag = rotate · Wheel = zoom' },
+    nolib: { de: 'three.js lädt nicht (cdn.jsdelivr.net).', en: 'three.js does not load (cdn.jsdelivr.net).' },
+    kind: { de: 'Nur .glb, .gltf oder .obj.', en: 'Only .glb, .gltf or .obj.' },
+    faces: { de: 'Flächen', en: 'faces' }
+  };
+  var x = trinity.input || {}, $ = function (i) { return document.getElementById(i); };
+  var tok = function (k) { return getComputedStyle(document.documentElement).getPropertyValue(k).trim(); };
+  if (x.titel) { $('t').textContent = x.titel; $('t').hidden = false; }
+  $('msg').textContent = trinity.text(T.load);
+  $('how').textContent = trinity.text(T.how);
+  var file = String(x.datei || ''), ext = (/\.([a-z0-9]+)$/i.exec(file) || [])[1];
+  ext = ext ? ext.toLowerCase() : '';
+  if (typeof THREE === 'undefined') $('msg').textContent = trinity.text(T.nolib);
+  else if (['glb', 'gltf', 'obj'].indexOf(ext) < 0) $('msg').textContent = trinity.text(T.kind);
+  else trinity.file(file).then(function (blob) {
+    var view = $('view'), w = view.clientWidth, h = view.clientHeight;
+    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(w, h);
+    view.replaceChildren(renderer.domElement);
+    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, w / h, 0.01, 1000);
+    scene.add(new THREE.HemisphereLight(new THREE.Color(tok('--text') || 'white'), new THREE.Color(tok('--bg') || 'black'), 1.1));
+    var sun = new THREE.DirectionalLight(new THREE.Color(tok('--text') || 'white'), 0.8); sun.position.set(3, 5, 4); scene.add(sun);
+    var controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+    controls.autoRotate = x.drehen !== false; controls.autoRotateSpeed = 1.2;
+    var url = URL.createObjectURL(blob);
+    var place = function (obj) {
+      var box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+      obj.position.sub(mid); scene.add(obj);
+      var r = Math.max(size.x, size.y, size.z) || 1; camera.position.set(r * 1.2, r * 0.8, r * 1.6); camera.near = r / 100; camera.far = r * 100; camera.updateProjectionMatrix();
+      var faces = 0; obj.traverse(function (o) { if (o.isMesh && o.geometry) { var g = o.geometry; faces += (g.index ? g.index.count : g.attributes.position.count) / 3; if (ext === 'obj') o.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(tok('--accent') || 'gray'), roughness: .6, side: THREE.DoubleSide }); } });
+      $('info').textContent = trinity.number(Math.round(faces)) + ' ' + trinity.text(T.faces);
+    };
+    var fail = function (e) { view.replaceChildren(Object.assign(document.createElement('div'), { className: 't-empty', textContent: String(e && e.message || e) })); };
+    if (ext === 'obj') new THREE.OBJLoader().load(url, place, undefined, fail);
+    else new THREE.GLTFLoader().load(url, function (g) { place(g.scene); }, undefined, fail);
+    (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+    new ResizeObserver(function () { var a = view.clientWidth, b = view.clientHeight; if (!a || !b) return; renderer.setSize(a, b); camera.aspect = a / b; camera.updateProjectionMatrix(); }).observe(view);
+  }).catch(function (e) { $('msg').textContent = e.message; });
+</script>

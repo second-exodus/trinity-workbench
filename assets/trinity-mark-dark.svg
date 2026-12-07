@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 27 164 164" width="256" height="256" role="img" aria-label="Trinity">
+  <title>Trinity</title>
+  <desc>An equilateral triangle with three coloured sides: left the local system, right the internal platform, bottom the external platform. Dark background variant.</desc>
+  <polygon points="128,44 53,173.9 87.64,153.9 128,84" fill="#1ed760"/>
+  <polygon points="53,173.9 203,173.9 168.36,153.9 87.64,153.9" fill="#2a7550"/>
+  <polygon points="203,173.9 128,44 128,84 168.36,153.9" fill="#1a4a36"/>
+</svg>

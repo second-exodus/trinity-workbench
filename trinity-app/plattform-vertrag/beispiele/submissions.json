@@ -1,0 +1,82 @@
+{
+  "submissions": [
+    {
+      "id": "b7e1c04a9d2f6e31",
+      "item": "skills/a11y-check",
+      "version": 2,
+      "state": "open",
+      "by": "sofia",
+      "byName": "Sofia Lindqvist",
+      "at": "2026-11-02T09:40:00Z",
+      "review": true,
+      "mayDecide": true,
+      "commit": "5294939566e17073db8e38364a1afaeee10e5ece",
+      "manifest": {
+        "kind": "skills",
+        "name": "a11y-check",
+        "topic": "frontend/barrierefreiheit",
+        "description": "Geht eine Seite nach WCAG 2.2 AA durch: Kontraste, Tastatur, Namen für Bedienelemente, Fokus-Reihenfolge.",
+        "origin": {
+          "repo": "https://github.com/musterfirma/kundenportal",
+          "project": "kundenportal",
+          "commit": "4d1f0c2a9b7e",
+          "path": "trinity-brain/skills/a11y-check"
+        },
+        "parent": 1,
+        "path": "{brain}/skills/a11y-check"
+      },
+      "changes": [
+        {
+          "file": "SKILL.md",
+          "status": "modified",
+          "added": 9,
+          "removed": 2
+        },
+        {
+          "file": "checkliste.md",
+          "status": "added",
+          "added": 24,
+          "removed": 0
+        },
+        {
+          "file": "media/02-tastatur-reihenfolge.webp",
+          "status": "added"
+        }
+      ]
+    },
+    {
+      "id": "5c90aa1e7f3b2d84",
+      "item": "rules/code-review",
+      "version": 3,
+      "state": "open",
+      "by": "jonas",
+      "byName": "Jonas Brandt",
+      "at": "2026-11-01T16:05:00Z",
+      "review": true,
+      "mayDecide": true,
+      "commit": "401cbe65aebc0748235c046cc98fbc3c098c37dd",
+      "manifest": {
+        "kind": "rules",
+        "name": "Code-Review",
+        "topic": "engineering/review",
+        "description": "Was ein Review prüft und was nicht: Verhalten, Tests, Lesbarkeit; Geschmacksfragen bleiben draußen.",
+        "origin": {
+          "repo": "https://github.com/musterfirma/lagerverwaltung",
+          "project": "lagerverwaltung",
+          "commit": "9a3e77b10c45",
+          "path": "trinity-brain/rules/code-review"
+        },
+        "parent": 2,
+        "path": "{brain}/rules/code-review"
+      },
+      "changes": [
+        {
+          "file": "RULES.md",
+          "status": "modified",
+          "added": 12,
+          "removed": 3
+        }
+      ]
+    }
+  ]
+}

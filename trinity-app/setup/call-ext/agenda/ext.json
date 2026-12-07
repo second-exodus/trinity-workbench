@@ -1,0 +1,20 @@
+{
+  "title": "Agenda",
+  "sentence": "Items with minutes, taken from the meeting's agenda when the call belongs to a meeting. Everyone sees which item is up and how much time is left.",
+  "place": [
+    "side",
+    "stage"
+  ],
+  "may": [
+    "send"
+  ],
+  "hosts": [],
+  "author": "Trinity",
+  "triggers": [
+    {
+      "hook": "call:beginnt",
+      "condition": "ereignis.call.meeting",
+      "action": "open"
+    }
+  ]
+}

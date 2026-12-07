@@ -1,0 +1,14 @@
+{
+  "skills/e2e-review": {
+    "SKILL.md": "---\nname: e2e-review\ndescription: Reviews new end-to-end tests before merge. Triggered by \"review the e2e tests\", \"check this spec\", \"/e2e-review\".\n---\n\n# e2e-review\n\n## Goal\nA new end-to-end test is merged only when it is stable, readable and free of real data.\n\n## Steps\n1. Read the changed spec files and the page objects they use.\n2. Run `scripts/check-selectors.js` on every changed spec.\n3. Check each test against `references/selectors.md`.\n4. Look for fixed waits. Replace them with a wait for a state the user can see.\n5. Check the test data against `references/test-data.md`.\n6. Write the findings as a list: file, line, what is wrong, what to do.\n\n## Output\nA list of findings in the work language. No finding means: say so in one line.\n",
+    "references/selectors.md": "# Selectors\n\nPrefer roles and labels. A test id is fine when neither exists.\nNever use position (`nth-child`) or generated class names.\n",
+    "references/test-data.md": "# Test data\n\nOnly made-up names, addresses and account numbers.\nData comes from the fixture of the test, never from a shared environment.\n",
+    "scripts/check-selectors.js": "// Reports selectors that depend on position or generated class names.\nconst fs = require('fs');\nconst BAD = /nth-child|\\.css-[a-z0-9]+/;\nfor (const file of process.argv.slice(2)) {\n  fs.readFileSync(file, 'utf8').split('\\n').forEach((line, i) => {\n    if (BAD.test(line)) console.log(`${file}:${i + 1}: ${line.trim()}`);\n  });\n}\n"
+  },
+  "agents/tester": {
+    "AGENT.md": "# Tester\n\nWrites and repairs end-to-end tests with Playwright. Works only in `e2e/` and never touches product code.\n\n## Works like this\n1. Reads the convention `playwright-tests` before the first line.\n2. Writes one test per user goal.\n3. Runs the test three times in a row. A test that fails once is not finished.\n\n## Hands back\nThe tests, the three runs and anything that stayed unclear.\n"
+  },
+  "skills/migration-planen": {
+    "SKILL.md": "---\nname: migration-planen\ndescription: Plans a database migration in steps that can each be rolled back. Triggered by \"plan the migration\", \"/migration-planen\".\n---\n\n# migration-planen\n\n## Goal\nA database migration in steps that can each be rolled back on their own.\n\n## Steps\n1. List every table the change touches and who reads it.\n2. Split the change: add first, copy second, remove last.\n3. Write one check query before and one after each step.\n4. Write the rollback for each step before the step itself.\n\n## Output\nA plan as a numbered list. Each step has its script, its checks and its rollback.\n"
+  }
+}

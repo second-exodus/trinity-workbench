@@ -1,0 +1,12 @@
+# {{name}}
+
+> {{desc}}
+
+## Arquivos principais
+
+- README.md: ponto de entrada
+- docs/: documentação
+
+## Notas para IA
+
+- Termos do domínio: docs/GLOSSARY.md

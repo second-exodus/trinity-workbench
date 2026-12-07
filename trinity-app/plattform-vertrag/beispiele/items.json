@@ -1,0 +1,785 @@
+{
+  "items": [
+    {
+      "id": "skills/e2e-review",
+      "kind": "skills",
+      "name": "e2e-review",
+      "description": "Prüft neue End-to-End-Tests vor dem Merge: stabile Selektoren, keine festen Wartezeiten, Testdaten ohne Echtdaten.",
+      "topic": "testing/e2e-tests",
+      "latest": 3,
+      "updatedAt": "2026-10-19T08:05:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "a3db3b98f2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "4212b549f2c4a1",
+            "path": "trinity-brain/skills/e2e-review"
+          },
+          "by": "Lena Vogt",
+          "at": "2026-09-02T09:10:00Z"
+        },
+        {
+          "version": 2,
+          "commit": "e04a2efaf2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "7e81a8abf2c4a1",
+            "path": "trinity-brain/skills/e2e-review"
+          },
+          "by": "Tarek Aydin",
+          "at": "2026-09-30T14:20:00Z"
+        },
+        {
+          "version": 3,
+          "commit": "1cb9225cf2c4a1",
+          "origin": {
+            "repo": "https://github.com/musterfirma/kundenportal",
+            "project": "kundenportal",
+            "commit": "baf09c0df2c4a1",
+            "path": "trinity-brain/skills/e2e-review"
+          },
+          "by": "Mira Kowalski",
+          "at": "2026-10-19T08:05:00Z",
+          "media": [
+            {
+              "file": "media/01-ein-review-in-15-sekunden.webm",
+              "type": "video",
+              "mime": "video/webm",
+              "size": 1228383,
+              "hash": "c247586988d93271427efff0848cf15c8de257f1c6dda00db6c09721b71fcce2",
+              "caption": "Ein Review in 15 Sekunden: Befund für Befund im Pull Request"
+            },
+            {
+              "file": "media/02-befunde-im-pull-request.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 83114,
+              "hash": "bdc380e11ef8f4a6f317154ea3f8766e3a1bcd5d882d4a0cca44fafbaa4cded2",
+              "caption": "Drei Befunde, jeder an seiner Zeile und mit Vorschlag"
+            },
+            {
+              "file": "media/03-was-geprueft-wird.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 45258,
+              "hash": "24328dd18af61934f09f187b35cb817d2e0358f73ba1821ef657db26619cade2",
+              "caption": "Was geprüft wird: Selektoren, Warten, Testdaten, Umfang"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "taken": 14,
+        "updated": 9,
+        "removed": 1
+      },
+      "project": "kundenportal",
+      "cover": {
+        "version": 3,
+        "file": "media/01-ein-review-in-15-sekunden.webm",
+        "type": "video",
+        "mime": "video/webm",
+        "size": 1228383,
+        "hash": "c247586988d93271427efff0848cf15c8de257f1c6dda00db6c09721b71fcce2"
+      }
+    },
+    {
+      "id": "skills/a11y-check",
+      "kind": "skills",
+      "name": "a11y-check",
+      "description": "Geht eine Seite nach WCAG 2.2 AA durch: Kontraste, Tastatur, Namen für Bedienelemente, Fokus-Reihenfolge.",
+      "topic": "frontend/barrierefreiheit",
+      "latest": 1,
+      "updatedAt": "2026-10-08T11:00:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "592815bef2c4a1",
+          "origin": {
+            "repo": "https://github.com/musterfirma/kundenportal",
+            "project": "kundenportal",
+            "commit": "f75f8f6ff2c4a1",
+            "path": "trinity-brain/skills/a11y-check"
+          },
+          "by": "Sofia Lindqvist",
+          "at": "2026-10-08T11:00:00Z",
+          "media": [
+            {
+              "file": "media/01-kontraste.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 34006,
+              "hash": "44d201264dc6f3967fdf901d8f3d0ebe4ec638cf4d8076b0524fac8dea952966",
+              "caption": "Kontraste je Bedienelement, mit einem Vorschlag für den zu schwachen"
+            },
+            {
+              "file": "media/02-tastatur-reihenfolge.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 40826,
+              "hash": "32ea781ab3846f87e6890c4a7c183f62c31be40ab3b5112dc01a1236aa27f6ee",
+              "caption": "Die Tastatur-Reihenfolge, wie sie ist, und woran es liegt"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "taken": 6,
+        "updated": 2,
+        "removed": 0
+      },
+      "project": "kundenportal",
+      "cover": {
+        "version": 1,
+        "file": "media/01-kontraste.webp",
+        "type": "image",
+        "mime": "image/webp",
+        "size": 34006,
+        "hash": "44d201264dc6f3967fdf901d8f3d0ebe4ec638cf4d8076b0524fac8dea952966"
+      }
+    },
+    {
+      "id": "skills/release-notes",
+      "kind": "skills",
+      "name": "release-notes",
+      "description": "Schreibt Release Notes aus den Commits seit dem letzten Tag, gruppiert nach Neu, Geändert und Behoben.",
+      "topic": "devops/pipelines",
+      "latest": 2,
+      "updatedAt": "2026-10-02T16:30:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "95970920f2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "33ce82d1f2c4a1",
+            "path": "trinity-brain/skills/release-notes"
+          },
+          "by": "Jonas Brandt",
+          "at": "2026-08-21T07:45:00Z"
+        },
+        {
+          "version": 2,
+          "commit": "d205fc82f2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "703d7633f2c4a1",
+            "path": "trinity-brain/skills/release-notes"
+          },
+          "by": "Jonas Brandt",
+          "at": "2026-10-02T16:30:00Z",
+          "media": [
+            {
+              "file": "media/01-aus-23-commits.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 48730,
+              "hash": "caabf8facc773c98082552516247c00df0f6bc7264eb2d009fb033932be62abb",
+              "caption": "Aus 23 Commits: Neu, Geändert, Behoben – mit Ticket"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "taken": 9,
+        "updated": 4,
+        "removed": 2
+      },
+      "project": "zahlungsportal",
+      "cover": {
+        "version": 2,
+        "file": "media/01-aus-23-commits.webp",
+        "type": "image",
+        "mime": "image/webp",
+        "size": 48730,
+        "hash": "caabf8facc773c98082552516247c00df0f6bc7264eb2d009fb033932be62abb"
+      }
+    },
+    {
+      "id": "skills/migration-planen",
+      "kind": "skills",
+      "name": "migration-planen",
+      "description": "Plant eine Datenbank-Migration in Schritten, die einzeln zurückrollbar sind, mit Prüfabfragen vor und nach jedem Schritt.",
+      "topic": "backend/dotnet",
+      "latest": 1,
+      "updatedAt": "2026-10-11T10:15:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "0e74efe4f2c4a1",
+          "origin": {
+            "repo": "https://gitlab.musterfirma.example/logistik/lagerverwaltung",
+            "project": "lagerverwaltung",
+            "commit": "acac6995f2c4a1",
+            "path": "trinity-brain/skills/migration-planen"
+          },
+          "by": "Anke Hoffmann",
+          "at": "2026-10-11T10:15:00Z"
+        }
+      ],
+      "counts": {
+        "taken": 3,
+        "updated": 1,
+        "removed": 0
+      },
+      "project": "lagerverwaltung"
+    },
+    {
+      "id": "skills/suchqualitaet-messen",
+      "kind": "skills",
+      "name": "suchqualitaet-messen",
+      "description": "Misst die Trefferqualität einer Suche gegen eine Liste erwarteter Ergebnisse und zeigt, was schlechter geworden ist.",
+      "topic": "backend/suche",
+      "latest": 1,
+      "updatedAt": "2026-10-24T13:40:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "4ae3e346f2c4a1",
+          "origin": {
+            "repo": "https://github.com/musterfirma/intranet-suche",
+            "project": "intranet-suche",
+            "commit": "e91b5cf7f2c4a1",
+            "path": "trinity-brain/skills/suchqualitaet-messen"
+          },
+          "by": "Sofia Lindqvist",
+          "at": "2026-10-24T13:40:00Z"
+        }
+      ],
+      "counts": {
+        "taken": 1,
+        "updated": 0,
+        "removed": 0
+      },
+      "project": "intranet-suche"
+    },
+    {
+      "id": "rules/code-review",
+      "kind": "rules",
+      "name": "Code-Review",
+      "description": "Was ein Review prüft und was nicht: Verhalten, Tests, Lesbarkeit; Geschmacksfragen bleiben beim Autor.",
+      "topic": "engineering/review",
+      "latest": 2,
+      "updatedAt": "2026-09-18T12:00:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "8752d6a8f2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "258a5059f2c4a1",
+            "path": "trinity-brain/rules/code-review"
+          },
+          "by": "Tarek Aydin",
+          "at": "2026-08-14T09:00:00Z"
+        },
+        {
+          "version": 2,
+          "commit": "c3c1ca0af2c4a1",
+          "origin": {
+            "repo": "https://gitlab.musterfirma.example/logistik/lagerverwaltung",
+            "project": "lagerverwaltung",
+            "commit": "61f943bbf2c4a1",
+            "path": "trinity-brain/rules/code-review"
+          },
+          "by": "Jonas Brandt",
+          "at": "2026-09-18T12:00:00Z",
+          "media": [
+            {
+              "file": "media/01-was-ein-review-prueft.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 43152,
+              "hash": "3a9a6f98ccdd24be5957c9819a39ecc5008614d0ba7b439363d4e8d88a483cdf",
+              "caption": "Was ein Review prüft und was draußen bleibt"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "taken": 11,
+        "updated": 5,
+        "removed": 1
+      },
+      "project": "lagerverwaltung",
+      "cover": {
+        "version": 2,
+        "file": "media/01-was-ein-review-prueft.webp",
+        "type": "image",
+        "mime": "image/webp",
+        "size": 43152,
+        "hash": "3a9a6f98ccdd24be5957c9819a39ecc5008614d0ba7b439363d4e8d88a483cdf"
+      }
+    },
+    {
+      "id": "rules/barrierefreiheit",
+      "kind": "rules",
+      "name": "Barrierefreiheit",
+      "description": "Jede neue Oberfläche ist mit der Tastatur bedienbar und hat Kontraste nach WCAG 2.2 AA.",
+      "topic": "frontend/barrierefreiheit",
+      "latest": 1,
+      "updatedAt": "2026-09-25T15:20:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "0030bd6cf2c4a1",
+          "origin": {
+            "repo": "https://github.com/musterfirma/kundenportal",
+            "project": "kundenportal",
+            "commit": "9e68371df2c4a1",
+            "path": "trinity-brain/rules/barrierefreiheit"
+          },
+          "by": "Paul Neumann",
+          "at": "2026-09-25T15:20:00Z"
+        }
+      ],
+      "counts": {
+        "taken": 5,
+        "updated": 1,
+        "removed": 0
+      },
+      "project": "kundenportal"
+    },
+    {
+      "id": "conventions/commit-nachrichten",
+      "kind": "conventions",
+      "name": "Commit-Nachrichten",
+      "description": "Eine Zeile, was sich ändert und warum; Ticket-Nummer am Ende; keine Sammel-Commits.",
+      "topic": "engineering/git",
+      "latest": 1,
+      "updatedAt": "2026-07-30T08:30:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "3c9fb0cef2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "dad72a7ff2c4a1",
+            "path": "trinity-brain/conventions/commit-nachrichten"
+          },
+          "by": "Lena Vogt",
+          "at": "2026-07-30T08:30:00Z"
+        }
+      ],
+      "counts": {
+        "taken": 12,
+        "updated": 3,
+        "removed": 0
+      },
+      "project": "zahlungsportal"
+    },
+    {
+      "id": "conventions/playwright-tests",
+      "kind": "conventions",
+      "name": "Playwright-Tests",
+      "description": "Aufbau, Namen und Selektoren für Playwright-Tests; Seitenobjekte nur, wo eine Seite mehrfach getestet wird.",
+      "topic": "testing/e2e-tests/playwright",
+      "latest": 2,
+      "updatedAt": "2026-10-21T09:30:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "790ea430f2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "17461de1f2c4a1",
+            "path": "trinity-brain/conventions/playwright-tests"
+          },
+          "by": "Mira Kowalski",
+          "at": "2026-09-09T10:00:00Z"
+        },
+        {
+          "version": 2,
+          "commit": "b57d9792f2c4a1",
+          "origin": {
+            "repo": "https://github.com/musterfirma/kundenportal",
+            "project": "kundenportal",
+            "commit": "53b51143f2c4a1",
+            "path": "trinity-brain/conventions/playwright-tests"
+          },
+          "by": "Mira Kowalski",
+          "at": "2026-10-21T09:30:00Z"
+        }
+      ],
+      "counts": {
+        "taken": 7,
+        "updated": 2,
+        "removed": 1
+      },
+      "project": "kundenportal"
+    },
+    {
+      "id": "agents/tester",
+      "kind": "agents",
+      "name": "Tester",
+      "description": "Sucht Fehler und Randfälle in einem Diff und schreibt die fehlenden Tests; ändert keinen Produktivcode.",
+      "topic": "testing",
+      "latest": 2,
+      "updatedAt": "2026-10-14T17:00:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "f1ec8af4f2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "902404a5f2c4a1",
+            "path": "trinity-brain/agents/tester"
+          },
+          "by": "Tarek Aydin",
+          "at": "2026-08-28T11:10:00Z"
+        },
+        {
+          "version": 2,
+          "commit": "2e5b7e56f2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "cc92f807f2c4a1",
+            "path": "trinity-brain/agents/tester"
+          },
+          "by": "Tarek Aydin",
+          "at": "2026-10-14T17:00:00Z"
+        }
+      ],
+      "counts": {
+        "taken": 8,
+        "updated": 4,
+        "removed": 1
+      },
+      "project": "zahlungsportal"
+    },
+    {
+      "id": "hooks/vor-dem-commit-testen",
+      "kind": "hooks",
+      "name": "Vor dem Commit testen",
+      "description": "Lässt vor jedem Commit die schnellen Tests laufen und hält den Commit an, wenn einer rot ist.",
+      "topic": "devops/pipelines",
+      "latest": 1,
+      "updatedAt": "2026-09-15T08:00:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "6aca71b8f2c4a1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "0901eb69f2c4a1",
+            "path": "trinity-brain/hooks/vor-dem-commit-testen"
+          },
+          "by": "Jonas Brandt",
+          "at": "2026-09-15T08:00:00Z"
+        }
+      ],
+      "counts": {
+        "taken": 4,
+        "updated": 0,
+        "removed": 1
+      },
+      "project": "zahlungsportal"
+    },
+    {
+      "id": "suites/e2e-testing",
+      "kind": "suites",
+      "name": "E2E-Testing",
+      "description": "Alles, was ein Team für End-to-End-Tests mit Playwright braucht: prüfen, schreiben, vor dem Commit laufen lassen.",
+      "topic": "testing/e2e-tests",
+      "latest": 1,
+      "updatedAt": "2026-10-22T10:00:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "2be5eea453d1f1",
+          "origin": {
+            "repo": "https://github.com/musterfirma/kundenportal",
+            "project": "kundenportal",
+            "commit": "44522bf01af84e",
+            "path": "trinity-brain"
+          },
+          "by": "Mira Kowalski",
+          "at": "2026-10-22T10:00:00Z",
+          "parts": [
+            {
+              "kind": "skills",
+              "name": "e2e-review",
+              "path": "{brain}/skills/e2e-review"
+            },
+            {
+              "kind": "conventions",
+              "name": "playwright-tests",
+              "title": "Playwright-Tests",
+              "path": "{brain}/conventions/playwright-tests"
+            },
+            {
+              "kind": "agents",
+              "name": "tester",
+              "title": "Tester",
+              "path": "{brain}/agents/tester"
+            },
+            {
+              "kind": "hooks",
+              "name": "vor-dem-commit-testen",
+              "title": "Vor dem Commit testen",
+              "path": "{brain}/hooks/vor-dem-commit-testen"
+            }
+          ],
+          "media": [
+            {
+              "file": "skills/e2e-review/media/01-ein-review-in-15-sekunden.webm",
+              "type": "video",
+              "mime": "video/webm",
+              "size": 1228383,
+              "hash": "c247586988d93271427efff0848cf15c8de257f1c6dda00db6c09721b71fcce2",
+              "caption": "Ein Review in 15 Sekunden: Befund für Befund im Pull Request",
+              "part": "skills/e2e-review"
+            },
+            {
+              "file": "skills/e2e-review/media/02-befunde-im-pull-request.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 83114,
+              "hash": "bdc380e11ef8f4a6f317154ea3f8766e3a1bcd5d882d4a0cca44fafbaa4cded2",
+              "caption": "Drei Befunde, jeder an seiner Zeile und mit Vorschlag",
+              "part": "skills/e2e-review"
+            },
+            {
+              "file": "skills/e2e-review/media/03-was-geprueft-wird.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 45258,
+              "hash": "24328dd18af61934f09f187b35cb817d2e0358f73ba1821ef657db26619cade2",
+              "caption": "Was geprüft wird: Selektoren, Warten, Testdaten, Umfang",
+              "part": "skills/e2e-review"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "taken": 9,
+        "updated": 0,
+        "removed": 0
+      },
+      "project": "kundenportal",
+      "parts": [
+        {
+          "kind": "skills",
+          "name": "e2e-review",
+          "path": "{brain}/skills/e2e-review"
+        },
+        {
+          "kind": "conventions",
+          "name": "playwright-tests",
+          "title": "Playwright-Tests",
+          "path": "{brain}/conventions/playwright-tests"
+        },
+        {
+          "kind": "agents",
+          "name": "tester",
+          "title": "Tester",
+          "path": "{brain}/agents/tester"
+        },
+        {
+          "kind": "hooks",
+          "name": "vor-dem-commit-testen",
+          "title": "Vor dem Commit testen",
+          "path": "{brain}/hooks/vor-dem-commit-testen"
+        }
+      ],
+      "cover": {
+        "version": 1,
+        "file": "skills/e2e-review/media/01-ein-review-in-15-sekunden.webm",
+        "type": "video",
+        "mime": "video/webm",
+        "size": 1228383,
+        "hash": "c247586988d93271427efff0848cf15c8de257f1c6dda00db6c09721b71fcce2"
+      }
+    },
+    {
+      "id": "suites/barrierefrei",
+      "kind": "suites",
+      "name": "Barrierefrei",
+      "description": "Prüfen und Regeln für WCAG 2.2 AA in einem Stück.",
+      "topic": "frontend/barrierefreiheit",
+      "latest": 1,
+      "updatedAt": "2026-10-12T09:00:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "2a12a40c1bfa98",
+          "origin": {
+            "repo": "https://github.com/musterfirma/kundenportal",
+            "project": "kundenportal",
+            "commit": "97d732dc7d137b",
+            "path": "trinity-brain"
+          },
+          "by": "Sofia Lindqvist",
+          "at": "2026-10-12T09:00:00Z",
+          "parts": [
+            {
+              "kind": "skills",
+              "name": "a11y-check",
+              "path": "{brain}/skills/a11y-check"
+            },
+            {
+              "kind": "rules",
+              "name": "barrierefreiheit",
+              "title": "Barrierefreiheit",
+              "path": "{brain}/rules/barrierefreiheit"
+            }
+          ],
+          "media": [
+            {
+              "file": "skills/a11y-check/media/01-kontraste.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 34006,
+              "hash": "44d201264dc6f3967fdf901d8f3d0ebe4ec638cf4d8076b0524fac8dea952966",
+              "caption": "Kontraste je Bedienelement, mit einem Vorschlag für den zu schwachen",
+              "part": "skills/a11y-check"
+            },
+            {
+              "file": "skills/a11y-check/media/02-tastatur-reihenfolge.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 40826,
+              "hash": "32ea781ab3846f87e6890c4a7c183f62c31be40ab3b5112dc01a1236aa27f6ee",
+              "caption": "Die Tastatur-Reihenfolge, wie sie ist, und woran es liegt",
+              "part": "skills/a11y-check"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "taken": 4,
+        "updated": 0,
+        "removed": 0
+      },
+      "project": "kundenportal",
+      "parts": [
+        {
+          "kind": "skills",
+          "name": "a11y-check",
+          "path": "{brain}/skills/a11y-check"
+        },
+        {
+          "kind": "rules",
+          "name": "barrierefreiheit",
+          "title": "Barrierefreiheit",
+          "path": "{brain}/rules/barrierefreiheit"
+        }
+      ],
+      "cover": {
+        "version": 1,
+        "file": "skills/a11y-check/media/01-kontraste.webp",
+        "type": "image",
+        "mime": "image/webp",
+        "size": 34006,
+        "hash": "44d201264dc6f3967fdf901d8f3d0ebe4ec638cf4d8076b0524fac8dea952966"
+      }
+    },
+    {
+      "id": "suites/release-start",
+      "kind": "suites",
+      "name": "Release-Start",
+      "description": "Release Notes, Code-Review und der Commit-Hook für neue Repos.",
+      "topic": "devops/pipelines",
+      "latest": 1,
+      "updatedAt": "2026-10-05T15:00:00Z",
+      "versions": [
+        {
+          "version": 1,
+          "commit": "1871c4efbbcee1",
+          "origin": {
+            "repo": "https://dev.azure.com/musterfirma/Finanzen/_git/zahlungsportal",
+            "project": "zahlungsportal",
+            "commit": "0948d1d62ffdc8",
+            "path": "trinity-brain"
+          },
+          "by": "Jonas Brandt",
+          "at": "2026-10-05T15:00:00Z",
+          "parts": [
+            {
+              "kind": "skills",
+              "name": "release-notes",
+              "path": "{brain}/skills/release-notes"
+            },
+            {
+              "kind": "rules",
+              "name": "code-review",
+              "title": "Code-Review",
+              "path": "{brain}/rules/code-review"
+            },
+            {
+              "kind": "hooks",
+              "name": "vor-dem-commit-testen",
+              "title": "Vor dem Commit testen",
+              "path": "{brain}/hooks/vor-dem-commit-testen"
+            }
+          ],
+          "media": [
+            {
+              "file": "skills/release-notes/media/01-aus-23-commits.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 48730,
+              "hash": "caabf8facc773c98082552516247c00df0f6bc7264eb2d009fb033932be62abb",
+              "caption": "Aus 23 Commits: Neu, Geändert, Behoben – mit Ticket",
+              "part": "skills/release-notes"
+            },
+            {
+              "file": "rules/code-review/media/01-was-ein-review-prueft.webp",
+              "type": "image",
+              "mime": "image/webp",
+              "size": 43152,
+              "hash": "3a9a6f98ccdd24be5957c9819a39ecc5008614d0ba7b439363d4e8d88a483cdf",
+              "caption": "Was ein Review prüft und was draußen bleibt",
+              "part": "rules/code-review"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "taken": 2,
+        "updated": 0,
+        "removed": 0
+      },
+      "project": "zahlungsportal",
+      "parts": [
+        {
+          "kind": "skills",
+          "name": "release-notes",
+          "path": "{brain}/skills/release-notes"
+        },
+        {
+          "kind": "rules",
+          "name": "code-review",
+          "title": "Code-Review",
+          "path": "{brain}/rules/code-review"
+        },
+        {
+          "kind": "hooks",
+          "name": "vor-dem-commit-testen",
+          "title": "Vor dem Commit testen",
+          "path": "{brain}/hooks/vor-dem-commit-testen"
+        }
+      ],
+      "cover": {
+        "version": 1,
+        "file": "skills/release-notes/media/01-aus-23-commits.webp",
+        "type": "image",
+        "mime": "image/webp",
+        "size": 48730,
+        "hash": "caabf8facc773c98082552516247c00df0f6bc7264eb2d009fb033932be62abb"
+      }
+    }
+  ]
+}

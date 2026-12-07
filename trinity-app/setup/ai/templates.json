@@ -1,0 +1,11 @@
+[
+  { "template": "claude", "name": "Claude", "provider": "claude", "access": "subscription", "via": "cli-claude", "command": "claude", "model": "claude-sonnet-5-5", "keepAlive": 10,
+    "install": "https://code.claude.com/docs/en/setup",
+    "models": [{ "id": "claude-opus-5-5", "name": "Opus 5.5" }, { "id": "claude-sonnet-5-5", "name": "Sonnet 5.5" }, { "id": "claude-haiku-5-5", "name": "Haiku 5.5" }, { "id": "claude-fable-5-2", "name": "Fable 5.2" }] },
+  { "template": "copilot", "name": "Copilot", "provider": "copilot", "access": "subscription", "via": "cli-copilot", "command": "copilot", "model": "auto", "keepAlive": 10,
+    "install": "https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli" },
+  { "template": "anthropic", "name": "Anthropic", "provider": "claude", "access": "key", "via": "anthropic", "url": "https://api.anthropic.com", "key": "ANTHROPIC_API_KEY", "model": "claude-sonnet-5-5" },
+  { "template": "openai", "name": "OpenAI", "provider": "openai", "access": "key", "via": "openai-compatible", "url": "https://api.openai.com/v1", "key": "OPENAI_API_KEY" },
+  { "template": "ollama", "name": "Ollama", "provider": "local", "access": "endpoint", "via": "openai-compatible", "url": "http://localhost:11434/v1" },
+  { "template": "endpoint", "name": "", "provider": "company", "access": "endpoint", "via": "openai-compatible", "url": "", "key": "AI_ENDPOINT_KEY" }
+]

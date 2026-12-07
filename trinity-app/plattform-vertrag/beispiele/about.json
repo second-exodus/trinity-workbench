@@ -1,0 +1,17 @@
+{
+  "name": "Musterfirma Trinity",
+  "company": "Musterfirma",
+  "contract": "1.68.0",
+  "server": "attrappe",
+  "auth": "open",
+  "ways": [
+    "open"
+  ],
+  "limits": {
+    "knowledge": {
+      "files": 3000,
+      "fileKb": 512,
+      "totalMb": 32
+    }
+  }
+}

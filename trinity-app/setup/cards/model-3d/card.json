@@ -1,0 +1,12 @@
+{
+  "title": "3D model",
+  "sentence": "Shows a 3D model from the project to rotate and zoom (.glb works best, also .gltf without external files, and .obj).",
+  "inputs": [
+    { "key": "datei", "type": "file", "required": true, "hint": "Path in the project, e.g. assets/modell.glb" },
+    { "key": "titel", "type": "text" },
+    { "key": "drehen", "type": "bool", "hint": "turns slowly by itself" }
+  ],
+  "example": { "datei": "", "titel": "Model", "drehen": true },
+  "hosts": ["cdn.jsdelivr.net"],
+  "may": ["files", "fullscreen"]
+}

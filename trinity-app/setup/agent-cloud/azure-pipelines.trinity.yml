@@ -1,0 +1,82 @@
+# Trinity-Agents: agent runs on Azure Pipelines ("Läuft auf: Azure Pipelines" in the Trinity workbench).
+# Started from the workbench (Pipelines API) or by the schedules below. Each run publishes its files as the
+# artifact "trinity-run"; the workbench fetches them and makes a branch from diff.patch — nothing is pushed here.
+#
+# Written by Trinity from trinity-app/setup/agent-cloud/azure-pipelines.trinity.yml; Trinity commits it, you push it.
+# Secrets come from the variable group below (Memory › Secrets → „Nach Azure übertragen“); the AI from the
+# agent's own key.
+trigger: none
+pr: none
+{{SCHEDULE}}
+parameters:
+  - name: agent
+    type: string
+    default: ' '
+  - name: def
+    type: string
+    default: ' '
+  - name: trigger
+    type: string
+    default: manual
+  - name: test
+    type: string
+    default: 'false'
+  - name: input
+    type: string
+    default: ' '
+  - name: engine
+    type: string
+    default: '{{ENGINE}}'
+  - name: package
+    type: string
+    default: '@anthropic-ai/claude-code'
+{{VARIABLES}}
+pool:
+  vmImage: {{RUNS_ON}}
+
+steps:
+  - checkout: self
+    fetchDepth: 0
+
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'
+
+  - bash: |
+      case "$ENGINE" in
+        repo:*) app="$(Build.SourcesDirectory)/${ENGINE#repo:}" ;;
+        *) url="${ENGINE%@*}"; ref="${ENGINE##*@}"
+           if [ -n "$TRINITY_ENGINE_TOKEN" ]; then url="$(printf '%s' "$url" | sed "s#^https://#https://x-access-token:${TRINITY_ENGINE_TOKEN}@#")"; fi
+           git init -q "$(Agent.TempDirectory)/trinity" && git -C "$(Agent.TempDirectory)/trinity" fetch -q --depth 1 "$url" "$ref" && git -C "$(Agent.TempDirectory)/trinity" checkout -q FETCH_HEAD
+           app="$(Agent.TempDirectory)/trinity/trinity-app" ;;
+      esac
+      (cd "$app" && npm ci --omit=optional --no-audit --no-fund)
+      echo "##vso[task.setvariable variable=TRINITY_APP]$app"
+    displayName: Trinity
+    env:
+      ENGINE: ${{ parameters.engine }}
+      TRINITY_ENGINE_TOKEN: $(TRINITY_ENGINE_TOKEN)
+
+  - bash: npm install -g "$PKG"
+    displayName: AI program
+    env:
+      PKG: ${{ parameters.package }}
+
+  - bash: node "$TRINITY_APP/engine/agent-cloud-job.js"
+    displayName: Lauf
+    env:
+      TRINITY_PLACE: azure
+      TRINITY_REPO_DIR: $(Build.SourcesDirectory)
+      TRINITY_OUT: $(Agent.TempDirectory)/trinity-run
+      TRINITY_AGENT: ${{ parameters.agent }}
+      TRINITY_DEF: ${{ parameters.def }}
+      TRINITY_TRIGGER: ${{ parameters.trigger }}
+      TRINITY_TEST: ${{ parameters.test }}
+      TRINITY_INPUT: ${{ parameters.input }}
+      TRINITY_CRON: $(Build.CronSchedule.DisplayName)
+      TRINITY_SCHEDULES: '{{SCHEDULES_JSON}}'
+{{SECRETS_ENV}}
+
+  - publish: $(Agent.TempDirectory)/trinity-run
+    artifact: trinity-run
+    condition: always()

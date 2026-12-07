@@ -1,0 +1,8 @@
+livekit-client 2.22.4 (https://github.com/livekit/client-sdk-js), Apache License 2.0 (LICENSE in this folder).
+Copyright LiveKit, Inc.
+
+Fetched with `npm pack livekit-client@2.22.4` (the CDN is blocked here); the file is dist/livekit-client.esm.mjs,
+unchanged except its name and without the source-map comment. It bundles: @livekit/mutex, @livekit/protocol (Apache-2.0),
+events, loglevel, machina, jose, sdp-transform, typed-emitter (MIT), tslib (0BSD), webrtc-adapter (BSD-3-Clause).
+
+Used by trinity-app/ui/app/core/call-livekit.js only when an admin sets Calls to LiveKit (or "Automatisch").

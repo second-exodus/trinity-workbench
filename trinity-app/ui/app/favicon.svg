@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 27 164 164">
+  <!-- The Trinity triangle (same points as the top bar). A favicon sits on the browser's own bar,
+       outside the page and its themes, so it carries the brand colours itself. -->
+  <style>
+    .left { fill: #1db954; } .right { fill: #0a2a1f; } .base { fill: #124a33; }
+    @media (prefers-color-scheme: dark) { .left { fill: #1ed760; } .right { fill: #1a4a36; } .base { fill: #2a7550; } }
+  </style>
+  <polygon class="left" points="128,44 53,173.9 87.64,153.9 128,84"/>
+  <polygon class="base" points="53,173.9 203,173.9 168.36,153.9 87.64,153.9"/>
+  <polygon class="right" points="203,173.9 128,44 128,84 168.36,153.9"/>
+</svg>
