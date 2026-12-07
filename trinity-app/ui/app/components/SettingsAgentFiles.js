@@ -8,6 +8,7 @@ import ChangePanel from './ChangePanel.js';
 import ConfirmRow from './ConfirmRow.js';
 import StateLine from './StateLine.js';
 import AiSyncSettings from './AiSyncSettings.js';
+import AiList from './AiList.js';
 
 /**
  * Einstellungen › PFC (engine/lib/agent-files.js), for the whole team — for every AI, not only Claude
@@ -24,7 +25,7 @@ import AiSyncSettings from './AiSyncSettings.js';
 const clone = x => JSON.parse(JSON.stringify(x));
 
 export default {
-  components: { ChangePanel, ConfirmRow, StateLine, AiSyncSettings },
+  components: { ChangePanel, ConfirmRow, StateLine, AiSyncSettings, AiList },
   setup() {
     const st = reactive({ loading: true, error: '', page: null, draft: null, add: { name: '', path: '' }, msg: '', bad: false, saving: false, ask: false, drop: -1, edit: '',
       zg: null, zgMsg: '', zgBad: false });
@@ -127,6 +128,7 @@ export default {
   template: `
   <div class="ep-stack ep-pfc">
     <p class="p ep-lead">{{ t('saf.sub') }}</p>
+    <AiList @changed="reload" />
     <div v-if="partsOf('project').length" class="locks">
       <h4>{{ t('ks.g.project') }}<span>{{ t('ks.g.project.d') }}</span></h4>
       <div v-for="p in partsOf('project')" :key="p.key" class="srow">

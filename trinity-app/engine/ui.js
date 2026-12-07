@@ -144,7 +144,7 @@ const PAGE_PARTS = new Set(['.html', '.htm', '.css', '.js', '.png', '.jpg', '.jp
  */
 function pageHead(abs, scripts) {
   return { 'Content-Type': ASSET_MIME[path.extname(abs).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff',
-    'Content-Security-Policy': `sandbox${scripts ? ' allow-scripts' : ''}; default-src 'none'; script-src ${scripts ? "'self' 'unsafe-inline'" : "'none'"}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'` };
+    'Content-Security-Policy': `sandbox${scripts ? ' allow-scripts' : ''}; default-src 'none'; script-src ${scripts ? "'self' 'unsafe-inline'" : "'none'"}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'` };
 }
 
 function serveStatic(res, urlPath, dir) {
@@ -633,6 +633,17 @@ async function handleRequest(req, res) {
     if (req.method === 'GET' && url.pathname === '/api/clients') return json(res, 200, { clients: liveClients.size });
     // Einstellungen › Start: start a workbench when its folder is opened (engine/lib/autostart.js, engine/watcher.js).
     // POST only as JSON: a page of another site cannot send that without asking first.
+    // Projekt wechseln (the menu on the project's name, lib/projects.js): the projects on this computer, pin and order
+    // them, write a folder down, start or end another project's workbench (POST only as JSON, from this page only)
+    if (url.pathname === '/api/projects' && req.method === 'GET') return json(res, 200, { projects: require('./lib/projects').list(ROOT) });
+    if (url.pathname.startsWith('/api/projects/') && req.method === 'POST') {
+      const pj = require('./lib/projects'), b = await readBody(req), name = String(b.name || '');
+      const what = url.pathname.slice('/api/projects/'.length);
+      const r = what === 'pin' ? pj.pin(name, !!b.on) : what === 'order' ? pj.order(b.names) : what === 'add' ? pj.add(b.dir, b.name)
+        : what === 'start' ? await pj.start(ROOT, name) : what === 'stop' ? pj.stop(ROOT, name) : null;
+      if (!r) return json(res, 404, { ok: false, error: 'not found' });
+      return json(res, r.ok ? 200 : 400, { ...r, projects: pj.list(ROOT) });
+    }
     if (req.method === 'GET' && url.pathname === '/api/start') return json(res, 200, await require('./lib/autostart').read(ROOT));
     if (req.method === 'POST' && url.pathname.startsWith('/api/start')) {
       if (!/^application\/json\b/.test(req.headers['content-type'] || '')) return json(res, 415, { ok: false });
@@ -1149,12 +1160,18 @@ async function handleRequest(req, res) {
     if (url.pathname.startsWith('/api/ai-sync')) {
       const S = require('./lib/ai-sync');
       if (req.method === 'GET' && url.pathname === '/api/ai-sync') return json(res, 200, S.status(ROOT));
+      // T-JW39: the page „Abgleich“ (lib/ai-compare.js)
+      const C = require('./lib/ai-compare');
+      if (req.method === 'GET' && url.pathname === '/api/ai-sync/page') return json(res, 200, url.searchParams.get('new') ? C.look(ROOT) : C.page(ROOT));
+      if (req.method === 'GET' && url.pathname === '/api/ai-sync/count') return json(res, 200, { n: C.count(ROOT) });
+      if (req.method === 'GET' && url.pathname === '/api/ai-sync/whole') { const r = C.whole(ROOT, url.searchParams.get('id') || ''); return json(res, r ? 200 : 404, r || { ok: false, error: 'missing' }); }
       if (req.method === 'GET' && url.pathname === '/api/ai-sync/one') { const r = S.one(ROOT, url.searchParams.get('id') || ''); return json(res, r ? 200 : 404, r || { ok: false, error: 'missing' }); }
       if (req.method === 'POST') {
         const b = await readBody(req);
         if (url.pathname === '/api/ai-sync/run') { const r = await S.sync(ROOT, { commit: b.commit !== false, connection: b.connection || undefined, why: 'knopf' }); broadcast('data'); return json(res, 200, r); }
         // T-C3RC step 4: „Von einer KI zusammenführen lassen“ on one field — the merge waits as a proposal
-        if (url.pathname === '/api/ai-sync/merge') { const r = await S.mergeOne(ROOT, String(b.id || ''), { connection: b.connection || undefined }); return json(res, r.ok ? 200 : 400, r); }
+        if (url.pathname === '/api/ai-sync/apply') { const r = C.apply(ROOT, b.choices, { commit: isGitRepo() && b.commit !== false }); broadcast('data'); return json(res, 200, r); }
+        if (url.pathname === '/api/ai-sync/merge') { const r = await S.mergeOne(ROOT, String(b.id || ''), { connection: b.connection || undefined, note: b.note, with: b.with }); return json(res, r.ok ? 200 : 400, r); }
         if (url.pathname === '/api/ai-sync/decide') { const r = S.decide(ROOT, String(b.id || ''), String(b.choice || ''), { commit: b.commit !== false }); if (r.ok) broadcast('data'); return json(res, r.ok ? 200 : 400, r); }
         if (url.pathname === '/api/ai-sync/settings') { const r = S.saveSettings(ROOT, b.settings || {}, { commit: b.commit !== false }); return json(res, r.ok ? 200 : 400, r); }
       }
@@ -1165,6 +1182,7 @@ async function handleRequest(req, res) {
       if (req.method === 'POST') {
         const b = await readBody(req);
         if (url.pathname === '/api/ai-systems/save') { const r = A.addAndSync(ROOT, String(b.id || ''), b.entry || {}, { commit: b.commit !== false }); return json(res, r.ok ? 200 : 400, r); }
+        if (url.pathname === '/api/ai-systems/setup') { const r = A.setUp(ROOT, String(b.id || ''), b, { commit: isGitRepo() && b.commit !== false }); return json(res, r.ok ? 200 : 400, r); }
         if (url.pathname === '/api/ai-systems/remove') { const r = A.remove(ROOT, String(b.id || '')); return json(res, r.ok ? 200 : 400, r); }
       }
     }
@@ -1639,6 +1657,13 @@ async function handleRequest(req, res) {
         const f = assetsLib.describe(ROOT, { file: b.file, url: b.url, text: b.text || '' });
         if (!f) return json(res, 400, { ok: false, error: 'missing' });
         const c = flows.commitChangedFiles(ROOT, [f], cm('asset.described', { name: String(b.url || b.file).split('/').pop() }), false);
+        return json(res, 200, { ok: true, committed: !!c.committed });
+      }
+      if (req.method === 'POST' && url.pathname === '/api/assets/tags') {
+        const b = await readBody(req);
+        const f = assetsLib.tag(ROOT, { file: b.file, url: b.url, tags: Array.isArray(b.tags) ? b.tags : [] });
+        if (!f) return json(res, 400, { ok: false, error: 'missing' });
+        const c = flows.commitChangedFiles(ROOT, [f], cm('asset.tagged', { name: String(b.url || b.file).split('/').pop() }), false);
         return json(res, 200, { ok: true, committed: !!c.committed });
       }
       if (req.method === 'POST' && url.pathname === '/api/assets/move') {
@@ -2619,6 +2644,8 @@ function start() {
     console.log(`  ${ledger.setupProgress(ROOT, ledger.ledgerSelectedAreas(ROOT)).started ? t('ui.resume') : t('ui.intro.head')}`);
     console.log(`\n  (Ctrl+C to stop)\n`);
   }
+  // written down as running, for „Projekt wechseln“ in the other workbenches (lib/projects.js)
+  if (!INSTALLER) require('./lib/projects').register(ROOT, PORT);
   if (OPEN) openBrowser(url);
   // Live updates: a moved task or an edited file shows up without reloading.
   // A task moved by anyone (page, MCP, an agent, by hand): the board's subscribers hear it (engine/lib/platform-board-abo.js)

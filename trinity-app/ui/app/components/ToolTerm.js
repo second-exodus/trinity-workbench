@@ -4,7 +4,8 @@ import { t } from '../core/i18n.js';
 import { api } from '../core/api.js';
 import { tools, toolOf, labelOf, provide, onToolStatus } from '../core/tools.js';
 import { xterm } from '../core/vendor.js';
-import { screen } from '../core/screen.js';
+// as `view`: the console has its own screen() (its last lines), which would hide this one and make the font size NaN
+import { screen as view } from '../core/screen.js';
 import { openSettings } from '../core/store.js';
 import { voiceStore, loadVoice, hearing, canHear } from '../core/voice-cloud.js';
 
@@ -190,7 +191,7 @@ export default {
       if (!alive) return;
       // lineHeight 1: the mono font brings its own spacing; more opens gaps in box-drawing lines and block letters
       // (the frame around Claude Code's input, its logo) and costs a quarter of the rows
-      term = new X.Terminal({ fontFamily: css('--font-mono') || 'monospace', fontSize: 13 * screen.zoom, lineHeight: 1, cursorBlink: true, scrollback: 5000, theme: theme(), allowProposedApi: false });
+      term = new X.Terminal({ fontFamily: css('--font-mono') || 'monospace', fontSize: 13 * view.zoom, lineHeight: 1, cursorBlink: true, scrollback: 5000, theme: theme(), allowProposedApi: false });
       fit = new X.FitAddon();
       term.loadAddon(fit);
       term.open(el.value);
@@ -213,7 +214,7 @@ export default {
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class', 'data-theme', 'data-mode'] });
     // the console undoes the big-screen zoom (app.css → .tl-xterm), so its font grows instead
-    watch(() => screen.zoom, z => { if (term) { term.options.fontSize = 13 * z; size(); } });
+    watch(() => view.zoom, z => { if (term) { term.options.fontSize = 13 * z; size(); } });
     watch(() => props.visible, v => { if (v) nextTick(() => { size(); if (term) term.focus(); }); });
 
     onBeforeUnmount(() => {

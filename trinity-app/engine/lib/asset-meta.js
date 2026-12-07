@@ -34,6 +34,7 @@ const i18n = require('./i18n');
  *
  *   Original   where the asset comes from, a web address (a copy of a claude.ai artifact: its link)
  *   Stufe      a free word for its standing (A, Entwurf, gilt …), up to 40 characters
+ *   Tags       words to group assets across folders (website, social …), comma-separated, lower case
  *
  *   | [plan.html](plan.html) | page | … | | | 2026-11-03 | | [claude.ai](https://claude.ai/artifact/Hw…) | B |
  *
@@ -50,6 +51,9 @@ const DESCRIBE = ['none', 'me', 'agent'];
 const line = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 const cell = s => line(s).replace(/\|/g, '\\|');
 const isUrl = s => /^https?:\/\//i.test(String(s || ''));
+// tags: lower-case words joined by "-", no commas or brackets, each once, at most 20 of up to 40 characters
+const tagsOf = v => [...new Set((Array.isArray(v) ? v : String(v ?? '').split(','))
+  .map(x => line(x).toLowerCase().replace(/^#/, '').replace(/[[\]|,#]/g, '').replace(/\s+/g, '-').slice(0, 40)).filter(Boolean))].slice(0, 20);
 
 // days (0 = at once), "always", or "" (as the type says)
 const keepOf = v => { if (v === 'always') return 'always'; if (v === '' || v === null || v === undefined) return ''; const n = Math.floor(+v); return Number.isFinite(n) && n >= 0 ? n : ''; };
@@ -70,6 +74,7 @@ function cleanRow(r = {}) {
     ticketName: line(r.ticketName).replace(/[[\]|]/g, '').slice(0, 40),   // what people call it (#4411); else from the link
     source: /^https?:\/\/\S+$/i.test(line(r.source)) ? line(r.source) : '',   // the original (a web address only)
     level: line(r.level).replace(/[[\]|]/g, '').slice(0, 40),
+    tags: tagsOf(r.tags),
   };
 }
 
@@ -101,7 +106,7 @@ function parse(src) {
       // the original: [label](url), <url> or the bare address
       const src = /^\[[^\]]*\]\((https?:\/\/[^)\s]+)\)$/.exec(c[7] || '') || /^<?(https?:\/\/[^>\s]+)>?$/.exec(c[7] || '');
       rows.push(cleanRow({ title: lm[1], target: decodeURI(lm[2]), type: c[1], description: c[2], task: c[3], session: c[4], date: c[5], ticket: tk ? tk[2] : c[6], ticketName: tk ? tk[1] : '',
-        source: src ? src[1] : '', level: c[8] }));
+        source: src ? src[1] : '', level: c[8], tags: c[9] }));
     }
   }
   // a person's notes: what follows Trinity's part (the heading and the sentence are Trinity's)
@@ -123,12 +128,12 @@ function render(root, { head, rows, notes }) {
   out.push(t('am.intro'), '', BEGIN);
   const all = rows.map(cleanRow).filter(x => x.target);
   // the optional columns in their order; each one that a row needs brings the ones before it
-  const extra = all.some(r => r.level) ? 3 : all.some(r => r.source) ? 2 : all.some(r => r.ticket) ? 1 : 0;
-  const heads = ['am.col.ticket', 'am.col.source', 'am.col.level'].slice(0, extra).map(k => ` ${t(k)} |`).join('');
+  const extra = all.some(r => r.tags.length) ? 4 : all.some(r => r.level) ? 3 : all.some(r => r.source) ? 2 : all.some(r => r.ticket) ? 1 : 0;
+  const heads = ['am.col.ticket', 'am.col.source', 'am.col.level', 'am.col.tags'].slice(0, extra).map(k => ` ${t(k)} |`).join('');
   out.push(`| ${t('am.col.asset')} | ${t('am.col.type')} | ${t('am.col.desc')} | ${t('am.col.task')} | ${t('am.col.session')} | ${t('am.col.date')} |${heads}`, '|---|---|---|---|---|---|' + '---|'.repeat(extra));
   for (const r of all) {
     const target = isUrl(r.target) ? r.target : encodeURI(r.target);
-    const cells = [r.ticket ? `[${r.ticketName || ticketLabel(r.ticket)}](${r.ticket})` : '', r.source ? `[${hostOf(r.source)}](${r.source})` : '', cell(r.level)]
+    const cells = [r.ticket ? `[${r.ticketName || ticketLabel(r.ticket)}](${r.ticket})` : '', r.source ? `[${hostOf(r.source)}](${r.source})` : '', cell(r.level), cell(r.tags.join(', '))]
       .slice(0, extra).map(c => ` ${c} |`).join('');
     out.push(`| [${(r.title || path.basename(r.target)).replace(/[[\]|]/g, ' ').trim()}](${target}) | ${cell(r.type)} | ${cell(r.description)} | ${cell(r.task)} | ${cell(r.session)} | ${cell(r.date)} |${cells}`);
   }
@@ -155,8 +160,17 @@ function write(root, dir, data) {
 function upsert(root, dir, row) {
   const d = read(dir), r = cleanRow(row);
   const i = d.rows.findIndex(x => x.target === r.target);
-  if (i >= 0) d.rows[i] = { ...d.rows[i], ...Object.fromEntries(Object.entries(r).filter(([, v]) => v !== '')) };
+  // an empty value keeps what the row says; tags change only when the row brings some (setTags replaces them)
+  if (i >= 0) d.rows[i] = { ...d.rows[i], ...Object.fromEntries(Object.entries(r).filter(([, v]) => v !== '' && !(Array.isArray(v) && !v.length))) };
   else d.rows.push(r);
+  return write(root, dir, d);
+}
+/** Set the tags of one row (by its target), all at once; [] takes them away. → the file, or null when there is no such row */
+function setTags(root, dir, target, tags) {
+  const d = read(dir);
+  const i = d.rows.findIndex(x => x.target === target);
+  if (i < 0) return null;
+  d.rows[i] = { ...d.rows[i], tags: tagsOf(tags) };
   return write(root, dir, d);
 }
 /** Take a row out (by its target). → { file, row } (row null when there was none) */
@@ -175,4 +189,4 @@ function setHead(root, dir, head) {
   return write(root, dir, d);
 }
 
-module.exports = { FILE, BEGIN, END, DESCRIBE, parse, render, read, write, upsert, take, setHead, isUrl, cleanHead };
+module.exports = { FILE, BEGIN, END, DESCRIBE, parse, render, read, write, upsert, setTags, take, setHead, isUrl, cleanHead, tagsOf };

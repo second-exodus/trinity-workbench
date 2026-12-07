@@ -33,6 +33,9 @@ const { paths } = require('./paths.js');
  *   others      datei (one file per puzzle) · abschnitt (a part of a JSON/TOML file) · anleitung (the AI does not know
  *               the type: its knowledge goes into the AI's instruction file)
  * Ebene: projekt (in the repo) · rechner (this machine, ~/…).
+ * Own areas (T-JW39): a row „eigen: <name>“ is a folder or a file of this AI that is compared as well (lib/ai-areas.js),
+ *   | eigen: Befehle | .claude/commands | datei | projekt |
+ * AIs with an area of the same name share its files.
  *
  *   list(root)            every entry: built in, changed by a file, added by a file → [{ id, name, short, color, builtin, file, rows }]
  *   one(root, id)         one entry or null
@@ -51,11 +54,21 @@ const FORMS = {
   hooks: ['datei', 'abschnitt', 'anleitung'], mcp: ['datei', 'abschnitt', 'anleitung'],
 };
 const LEVELS = ['projekt', 'rechner'];
+const OWN = 'eigen';
 const ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
 // the skills form of an entry ↔ the form names lib/skills-place.js renders
 const SKILL_FORM = { ordner: 'dir', prompt: 'prompt', befehl: 'cmd', ablauf: 'flow' };
 
 const row = (type, where, form, level = 'projekt') => ({ type, where, form, level: where ? level : '' });
+/** An own area's name and place, cleaned; → { row } or { error, value } */
+function ownArea(name, where) {
+  const n = String(name || '').replace(/[|\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const w = String(where || '').trim().replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/\/+$/, '');
+  if (!n || !require('./ai-areas').slug(n)) return { error: 'area.name', value: String(name || '') };
+  if (!w || w === '.' || w === '~' || /[|\r\n]/.test(w)) return { error: 'area.where', value: n };
+  if (w.split('/').some(x => x === '..' || x === '.git') || /^\/|^[a-z]:/i.test(w) || (w.startsWith('~') && !w.startsWith('~/'))) return { error: 'outside', value: w };
+  return { row: { type: OWN, name: n, where: w, form: 'datei', level: w.startsWith('~') ? 'rechner' : 'projekt' } };
+}
 const BUILTIN = [
   { id: 'claude', name: 'Claude Code', short: 'CC', color: '#d97757', rows: [
     row('anleitung', 'CLAUDE.md', 'teil'), row('skills', '.claude/skills', 'ordner'), row('skills', '~/.claude/skills', 'ordner', 'rechner'),
@@ -105,6 +118,8 @@ function parse(text) {
     const c = l.trim();
     if (!c.startsWith('|') || /^\|\s*-/.test(c) || /^\|\s*Art\s*\|/i.test(c)) continue;
     const [type, where, form, level] = c.replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+    const own = type.match(/^eigen:\s*(.+)$/);
+    if (own) { const a = ownArea(own[1], where); if (a.error) return a; rows.push(a.row); continue; }
     if (!TYPES.includes(type)) return { error: 'type', value: type };
     if (!FORMS[type].includes(form)) return { error: 'form', value: type + ': ' + form };
     const w = where === '–' || where === '-' ? '' : where;
@@ -117,9 +132,9 @@ function parse(text) {
 }
 function render(e) {
   const lines = ['---', `name: ${e.name}`, `short: ${e.short || ''}`, `color: "${e.color || '#6e7681'}"`, '---', `# ${e.name}`, '',
-    'Eine KI, die Trinity mit dem Brain abgleicht (Brain › Agents › PFC). Je Puzzle-Art: wo sie liest und in welcher Form.', '',
+    'Eine KI, die Trinity mit dem Brain abgleicht (Abgleich, oben in der Kopfzeile). Je Puzzle-Art: wo sie liest und in welcher Form.', '',
     '| Art | Ort | Form | Ebene |', '|---|---|---|---|'];
-  for (const r of e.rows) lines.push(`| ${r.type} | ${r.where || '–'} | ${r.form} | ${r.where ? r.level : ''} |`);
+  for (const r of e.rows) lines.push(`| ${r.type === OWN ? OWN + ': ' + r.name : r.type} | ${r.where || '–'} | ${r.form} | ${r.where ? r.level : ''} |`);
   return `${lines.join('\n')}\n`;
 }
 
@@ -134,7 +149,8 @@ function list(root) {
     const file = path.relative(root, fileOf(root, id)).split(path.sep).join('/');
     const at = out.findIndex(x => x.id === id);
     const e = p.entry ? { id, ...p.entry, builtin: at >= 0, file } : { id, name: id, short: id.slice(0, 2).toUpperCase(), color: '#6e7681', rows: [], builtin: at >= 0, file, error: p.error, errorValue: p.value || '' };
-    if (at >= 0) out[at] = { ...out[at], ...e, rows: e.rows.length ? e.rows : out[at].rows };
+    // a built-in AI that only got own areas keeps Trinity's places (also newer ones)
+    if (at >= 0) out[at] = { ...out[at], ...e, rows: e.rows.some(r => r.type !== OWN) ? e.rows : [...out[at].rows, ...e.rows] };
     else out.push(e);
   }
   return out;
@@ -142,11 +158,29 @@ function list(root) {
 const one = (root, id) => list(root).find(e => e.id === id) || null;
 const templates = () => clone(TEMPLATES);
 
+/** The own areas of one AI; every other row of its entry stays. A built-in AI's file then only holds these. */
+function saveAreas(root, id, areas, { commit = false } = {}) {
+  const e = one(root, id);
+  if (!e) return { ok: false, error: 'missing' };
+  const standard = BUILTIN.find(b => b.id === id), rows = e.rows.filter(r => r.type !== OWN);
+  const same = standard && JSON.stringify(rows) === JSON.stringify(standard.rows);
+  const r = save(root, id, { ...e, rows: [...(same ? [] : rows), ...(Array.isArray(areas) ? areas : []).map(a => ({ type: OWN, name: a && a.name, where: a && a.where }))] });
+  if (r.ok) require('./flows').saved(root, commit, [path.resolve(root, r.file)], 'trinity: ' + require('./i18n').commitMsg(root, 'ai.add', { name: e.name }), false);
+  return r;
+}
+
 function save(root, id, input) {
   const aid = String(id || '').trim();
   if (!ID.test(aid)) return { ok: false, error: 'id' };
   const e = { name: String(input && input.name || '').trim(), short: String(input && input.short || '').trim(), color: input && input.color, rows: Array.isArray(input && input.rows) ? input.rows : [] };
-  const p = parse(render({ ...e, rows: e.rows.map(r => row(String(r.type), String(r.where || ''), String(r.form), String(r.level || 'projekt'))) }));
+  const own = [];
+  for (const r of e.rows.filter(x => x && x.type === OWN)) {
+    const a = ownArea(r.name, r.where);
+    if (a.error) return { ok: false, error: a.error, value: a.value };
+    if (own.some(x => x.name.toLowerCase() === a.row.name.toLowerCase())) return { ok: false, error: 'area.twice', value: a.row.name };
+    own.push(a.row);
+  }
+  const p = parse(render({ ...e, rows: e.rows.filter(x => x && x.type !== OWN).map(r => row(String(r.type), String(r.where || ''), String(r.form), String(r.level || 'projekt'))).concat(own) }));
   if (p.error) return { ok: false, error: p.error, value: p.value || '' };
   const f = fileOf(root, aid);
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -219,7 +253,8 @@ function samples(root) {
 }
 function page(root) {
   const on = require('./skills-place').readSettings(root).systems;
-  return { entries: list(root).map(e => ({ ...e, on: !!on[e.id] })), templates: templates(), brain: brainPaths(root), samples: samples(root), types: TYPES, forms: FORMS, levels: LEVELS };
+  const primary = require('./skills-place').primary(root);
+  return { entries: list(root).map(e => ({ ...e, on: !!on[e.id], primary: e.id === primary })), templates: templates(), brain: brainPaths(root), samples: samples(root), types: TYPES, forms: FORMS, levels: LEVELS };
 }
 /**
  * „Speichern und abgleichen“: the entry, the AI switched on, its skills placed (lib/skills-place.js) and its instruction
@@ -230,12 +265,22 @@ function addAndSync(root, id, entry, { commit = true } = {}) {
   if (!r.ok) return r;
   const flows = require('./flows'), cm = require('./i18n').commitMsg;
   flows.saved(root, commit, [path.resolve(root, r.file)], 'trinity: ' + cm(root, 'ai.add', { name: String(entry.name || id) }), false);
+  return { ok: true, id: r.id, file: r.file, files: turn(root, id, true, { commit }) };
+}
+/** An AI in or out of the comparison: in = it gets skills and its instruction file; out = copies nobody changed go. */
+function turn(root, id, on, { commit = true } = {}) {
   const place = require('./skills-place');
   const d = JSON.parse(JSON.stringify(place.readSettingsDraft(root)));
-  if (d.systems && id in d.systems) { d.systems[id] = true; place.apply(root, d, { commit }); }
-  let guide = null;
-  try { guide = require('./agent-files').sync(root, { commit }); } catch { /* no instruction file for it */ }
-  return { ok: true, id: r.id, file: r.file, files: guide ? guide.changed : [] };
+  if (d.systems && id in d.systems) { d.systems[id] = !!on; place.apply(root, d, { commit }); }
+  try { return on ? require('./agent-files').sync(root, { commit }).changed : []; } catch { return []; /* no instruction file for it */ }
+}
+/** Settings of a known AI: its own areas, and in or out. */
+function setUp(root, id, { areas, on } = {}, { commit = true } = {}) {
+  if (!one(root, id)) return { ok: false, error: 'missing' };
+  if (on === false && require('./skills-place').primary(root) === id) return { ok: false, error: 'primary' };
+  if (areas !== undefined) { const r = saveAreas(root, id, areas, { commit }); if (!r.ok) return r; }
+  if (on !== undefined) turn(root, id, on, { commit });
+  return { ok: true, id };
 }
 
-module.exports = { TYPES, FORMS, LEVELS, BUILTIN, TEMPLATES, list, one, templates, parse, render, save, remove, apply, fileOf, brainPaths, samples, page, addAndSync };
+module.exports = { OWN, saveAreas, setUp, TYPES, FORMS, LEVELS, BUILTIN, TEMPLATES, list, one, templates, parse, render, save, remove, apply, fileOf, brainPaths, samples, page, addAndSync };

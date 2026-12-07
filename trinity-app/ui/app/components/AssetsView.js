@@ -70,7 +70,7 @@ export default {
     const st = reactive({
       inbox: false, upload: { waiting: [] }, uploading: false,
       loading: true, error: '', types: [], assets: [], folders: [], roots: [], git: {}, boxes: [], hooks: [], canWrite: false,
-      view: 'type', folder: '', type: '', q: '', task: '', session: '', sel: null, msg: '', bad: false, busy: false, over: false, copied: '',
+      view: 'type', folder: '', ftype: [], ftag: [], dd: '', tagNew: '', q: '', task: '', session: '', sel: null, msg: '', bad: false, busy: false, over: false, copied: '',
       form: '', box: null, link: null, desc: '', moveTo: '', tracked: [], trackedIn: '',
       card: null, cardOver: false, dragging: false, dropBig: false, addOpen: false,
       // a page shown large: its versions (commits) and the one shown ('' = as it is now)
@@ -125,6 +125,16 @@ export default {
     const base0 = computed(() => st.assets.filter(a => shownHere(a) && (st.inbox ? inInbox(a) : !inInbox(a))));
     const ownCount = computed(() => st.assets.filter(a => !a.sibling).length);
     const counts = computed(() => { const c = {}; for (const a of base0.value) c[a.type] = (c[a.type] || 0) + 1; return c; });
+    // the tags of what is shown here, most used first: a second row of filter chips
+    const tagCounts = computed(() => { const c = {}; for (const a of base0.value) for (const x of a.tags || []) c[x] = (c[x] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); });
+    // the filter row (as in Aufgaben, TaskFilter): Typ and Tags as menus with ticks, values in one menu mean „or“
+    const typeOpts = computed(() => st.types.filter(x => counts.value[x.id] || st.ftype.includes(x.id)).map(x => ({ v: x.id, label: typeName(x.id), n: counts.value[x.id] || 0 })));
+    const flip = name => { st.dd = st.dd === name ? '' : name; };
+    const toggleIn = (list, v) => { const i = list.indexOf(v); if (i >= 0) list.splice(i, 1); else list.push(v); };
+    const filtered = computed(() => !!(st.ftype.length || st.ftag.length || st.sib || st.inbox));
+    function clearFilters() { st.ftype = []; st.ftag = []; st.sib = ''; st.inbox = false; st.dd = ''; }
+    function pickSib(name) { st.sib = name; st.ftype = []; st.inbox = false; st.dd = ''; }
+    const allTags = computed(() => [...new Set(st.assets.flatMap(a => a.tags || []))].sort());
     const tasks = computed(() => [...new Set(st.assets.filter(a => !a.sibling).map(a => a.task).filter(Boolean))].sort());
     const sessions = computed(() => {
       const m = new Map();
@@ -133,12 +143,12 @@ export default {
     });
     const shown = computed(() => {
       const q = st.q.trim().toLowerCase();
-      return base0.value.filter(a => (!st.type || a.type === st.type) && (!st.task || (st.task === '-' ? !a.task : a.task === st.task)) && (!st.session || a.session === st.session)
-        && (!q || [a.file, a.title, a.url, a.task, a.note, a.description, a.source, a.level].join(' ').toLowerCase().includes(q)));
+      return base0.value.filter(a => (!st.ftype.length || st.ftype.includes(a.type)) && (!st.ftag.length || st.ftag.some(x => (a.tags || []).includes(x))) && (!st.task || (st.task === '-' ? !a.task : a.task === st.task)) && (!st.session || a.session === st.session)
+        && (!q || [a.file, a.title, a.url, a.task, a.note, a.description, a.source, a.level, ...(a.tags || [])].join(' ').toLowerCase().includes(q)));
     });
     // the tiles on the page: the first PAGE, more when the end comes into sight; search and filters still go through all
     const page = computed(() => shown.value.slice(0, st.limit));
-    watch(() => [st.view, st.folder, st.type, st.task, st.session, st.q, st.sib], () => { st.limit = PAGE; });
+    watch(() => [st.view, st.folder, st.ftype.join(), st.ftag.join(), st.task, st.session, st.q, st.sib], () => { st.limit = PAGE; });
     const more = () => { st.limit += PAGE; };
     let seen = null;
     const moreAt = el => {
@@ -359,6 +369,22 @@ export default {
         st.msg = t('asv.desc.saved'); st.bad = false; await load();
       } catch (e) { st.msg = e.message; st.bad = true; }
     }
+    // tags: set all at once; a new one is typed and taken with Enter or a comma
+    async function saveTags(a, tags) {
+      if (!a) return;
+      try {
+        const r = await api.assetTags({ file: a.file, url: a.url || '', tags });
+        if (!r.ok) throw new Error(t('asv.err.' + (r.error || 'other')));
+        st.msg = t('asv.tags.saved'); st.bad = false; await load();
+      } catch (e) { st.msg = e.message; st.bad = true; }
+    }
+    function addTag(a = st.sel) {
+      const add = String(st.tagNew || '').split(',').map(x => x.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-')).filter(Boolean);
+      st.tagNew = '';
+      if (!add.length) return;
+      saveTags(a, [...new Set([...(a.tags || []), ...add])]);
+    }
+    const dropTag = (a, x) => saveTags(a, (a.tags || []).filter(y => y !== x));
     async function moveSel(a = st.sel, to = st.moveTo) {
       if (!a || !to || to === a.folder) return;
       try {
@@ -444,12 +470,14 @@ export default {
       const text = e.clipboardData?.getData('text') || '';
       if (isUrl(text)) { e.preventDefault(); newLink(text.trim()); }
     }
-    const win = [['paste', onPaste], ['dragenter', onDragEnter], ['dragleave', onDragLeave], ['dragover', onDragOver], ['drop', onWinDrop], ['keydown', onKey]];
+    function ddOutside(e) { if (st.dd && !e.target.closest?.('.tflt-dd')) st.dd = ''; }
+    function ddEsc(e) { if (e.key === 'Escape' && st.dd) st.dd = ''; }
+    const win = [['click', ddOutside], ['keydown', ddEsc], ['paste', onPaste], ['dragenter', onDragEnter], ['dragleave', onDragLeave], ['dragover', onDragOver], ['drop', onWinDrop], ['keydown', onKey]];
     onMounted(() => { for (const [ev, fn] of win) window.addEventListener(ev, fn); });
     onBeforeUnmount(() => { for (const [ev, fn] of win) window.removeEventListener(ev, fn); clearTimeout(cardTimer); });
 
     return { ownCount, sibHere, sibSave, bigGo, isBeside, where, ownFolders, hereRo, textHtml, linkParts, shortUrl, hrefOf, uploadNow, inInbox, inboxCount, keep, del, askDelete, delText, doRemove, load, addMenu, addBtn, formDirty, formOk, formFiles, formCommit, closeForm, saveBox, saveLink, t, st, fileUrl, pageUrl, base, size, ticketLabel, typeName, previewOf, counts, tasks, sessions, sessionLabel, shown, page, more, moreAt, label, when, local, keyOf, copyRef, onDrop, openSettings,
-      setView, tree, here, gitLabel, hookName, noHook, select, closeFull, step, cardIn, cardOut, cardLeave, bigDrop, dropBlur, newBox, editBox, setBoxGit, toggleHook, setGit, untrack, newLink, autoType, saveDesc, moveSel, base0, pickFiles, onPick, addGo };
+      setView, tree, here, gitLabel, hookName, noHook, select, closeFull, step, cardIn, cardOut, cardLeave, bigDrop, dropBlur, newBox, editBox, setBoxGit, toggleHook, setGit, untrack, newLink, autoType, saveDesc, moveSel, base0, tagCounts, allTags, addTag, dropTag, typeOpts, flip, toggleIn, filtered, clearFilters, pickSib, shown, pickFiles, onPick, addGo };
   },
   template: `
   <section class="asv">
@@ -536,12 +564,38 @@ export default {
       </div>
       <div v-if="st.upload && st.upload.waiting.length" class="asv-wait" role="status"><b>{{ t('asv.up.waiting', { n: st.upload.waiting.length }) }}</b><span>{{ t('asv.up.why', { error: t('asv.up.err.' + (['not-connected', 'unreachable', 'quota', 'too-large'].includes(st.upload.waiting[0].error) ? st.upload.waiting[0].error : st.upload.waiting[0].error ? 'other' : 'none')) }) }}</span><button type="button" class="link" :disabled="st.uploading" @click="uploadNow">{{ t('asv.up.now') }}</button></div>
       <p v-if="st.inbox" class="hintline asv-inbox-h">{{ t('asv.inbox.hint') }}</p>
-      <div class="me-chips">
-        <span class="me-chipset" role="group" data-anleitung="assets.types" :aria-label="t('asv.f.type')">
-          <button class="chip" type="button" :aria-pressed="String(!st.type && !st.inbox)" @click="st.type = ''; st.inbox = false">{{ t('asv.all') }} <i>{{ base0.length }}</i></button>
-          <button v-for="ty in st.types.filter(x => counts[x.id])" :key="ty.id" class="chip" type="button" :aria-pressed="String(st.type === ty.id)" @click="st.type = ty.id">{{ typeName(ty.id) }} <i>{{ counts[ty.id] }}</i></button>
-          <button v-for="sb in (st.view === 'type' ? st.siblings : [])" :key="'sib-' + sb.name" class="chip asv-sibchip" type="button" :aria-pressed="String(st.sib === sb.name)" :title="sb.label" @click="st.sib = st.sib === sb.name ? '' : sb.name; st.type = ''; st.inbox = false">{{ t('asv.sib', { name: sb.name }) }} <i>{{ sb.workbench ? sb.count : '↗' }}</i></button>
-          <button v-if="inboxCount || st.inbox" class="chip asv-inbox" type="button" :aria-pressed="String(st.inbox)" :title="t('asv.inbox.title')" @click="st.inbox = !st.inbox; st.type = ''">{{ t('asv.inbox') }} <i>{{ inboxCount }}</i></button>
+      <div class="me-chips asv-flt">
+        <span class="asv-fltset">
+          <span class="tflt-dd" data-anleitung="assets.types">
+            <button class="tflt-btn dd" :class="{ on: st.ftype.length }" type="button" aria-haspopup="menu" :aria-expanded="String(st.dd === 'type')" @click="flip('type')">
+              <span>{{ t('asv.f.type') }}<template v-if="st.ftype.length">: <b>{{ st.ftype.map(typeName).join(', ') }}</b></template></span></button>
+            <div v-if="st.dd === 'type'" class="tflt-pop" role="menu">
+              <button class="tflt-opt" type="button" role="menuitemcheckbox" :aria-checked="String(!st.ftype.length)" @click="st.ftype = []"><span class="cbx"></span>{{ t('asv.all') }}<em>{{ base0.length }}</em></button>
+              <div class="tflt-sep"></div>
+              <button v-for="o in typeOpts" :key="o.v" class="tflt-opt" type="button" role="menuitemcheckbox" :aria-checked="String(st.ftype.includes(o.v))" @click="toggleIn(st.ftype, o.v)"><span class="cbx"></span>{{ o.label }}<em>{{ o.n }}</em></button>
+            </div>
+          </span>
+          <span v-if="tagCounts.length || st.ftag.length" class="tflt-dd">
+            <button class="tflt-btn dd" :class="{ on: st.ftag.length }" type="button" aria-haspopup="menu" :aria-expanded="String(st.dd === 'tag')" @click="flip('tag')">
+              <span>{{ t('asv.f.tags') }}<template v-if="st.ftag.length">: <b>{{ st.ftag.join(', ') }}</b></template></span></button>
+            <div v-if="st.dd === 'tag'" class="tflt-pop" role="menu">
+              <button class="tflt-opt" type="button" role="menuitemcheckbox" :aria-checked="String(!st.ftag.length)" @click="st.ftag = []"><span class="cbx"></span>{{ t('asv.all') }}<em>{{ base0.length }}</em></button>
+              <div class="tflt-sep"></div>
+              <button v-for="[x, n] in tagCounts" :key="x" class="tflt-opt" type="button" role="menuitemcheckbox" :aria-checked="String(st.ftag.includes(x))" @click="toggleIn(st.ftag, x)"><span class="cbx"></span>{{ x }}<em>{{ n }}</em></button>
+            </div>
+          </span>
+          <span v-if="st.view === 'type' && st.siblings.length" class="tflt-dd">
+            <button class="tflt-btn dd" :class="{ on: st.sib }" type="button" aria-haspopup="menu" :aria-expanded="String(st.dd === 'sib')" @click="flip('sib')">
+              <span>{{ t('asv.f.from') }}<template v-if="st.sib">: <b>{{ st.sib }}</b></template></span></button>
+            <div v-if="st.dd === 'sib'" class="tflt-pop" role="menu">
+              <button class="tflt-opt" type="button" role="menuitemradio" :aria-checked="String(!st.sib)" @click="pickSib('')"><span class="cbx"></span>{{ t('asv.from.here') }}<em>{{ ownCount }}</em></button>
+              <div class="tflt-sep"></div>
+              <button v-for="sb in st.siblings" :key="sb.name" class="tflt-opt" type="button" role="menuitemradio" :aria-checked="String(st.sib === sb.name)" :title="sb.label" @click="pickSib(sb.name)"><span class="cbx"></span>{{ sb.name }}<em>{{ sb.workbench ? sb.count : '↗' }}</em></button>
+            </div>
+          </span>
+          <button v-if="inboxCount || st.inbox" class="tflt-btn" :class="{ on: st.inbox }" type="button" :aria-pressed="String(st.inbox)" :title="t('asv.inbox.title')" @click="st.inbox = !st.inbox">{{ t('asv.inbox') }} <b>{{ inboxCount }}</b></button>
+          <span v-if="filtered" class="tflt-count" role="status">{{ t('tflt.of', { n: shown.length, m: ownCount }) }}</span>
+          <button v-if="filtered" class="link" type="button" @click="clearFilters">{{ t('tflt.clear') }}</button>
         </span>
         <span class="asv-add">
           <button ref="addBtn" class="ag-add" type="button" data-anleitung="assets.new" :title="t('me.asv.add')" :aria-label="t('me.asv.add')" aria-haspopup="menu" :aria-expanded="String(st.addOpen)" aria-controls="asv-addmenu" @click="st.addOpen = !st.addOpen">+</button>
@@ -662,6 +716,7 @@ export default {
           <template v-if="st.card.a.task"><dt>{{ t('asv.f.task') }}</dt><dd>{{ st.card.a.task }}</dd></template>
           <template v-if="st.card.a.source"><dt>{{ t('asv.f.source') }}</dt><dd><a :href="st.card.a.source" target="_blank" rel="noopener noreferrer">{{ shortUrl(st.card.a.source) }} ↗</a></dd></template>
           <template v-if="st.card.a.level"><dt>{{ t('asv.f.level') }}</dt><dd>{{ st.card.a.level }}</dd></template>
+          <template v-if="(st.card.a.tags || []).length"><dt>{{ t('asv.f.tags') }}</dt><dd class="asv-tags"><span v-for="x in st.card.a.tags" :key="x" class="asv-tag">#{{ x }}</span></dd></template>
           <template v-if="st.card.a.ticket"><dt>{{ t('asv.f.ticket') }}</dt><dd><a :href="st.card.a.ticket" target="_blank" rel="noopener noreferrer">{{ st.card.a.ticketName || ticketLabel(st.card.a.ticket) }} ↗</a></dd></template>
           <dt>{{ t('asv.f.folder') }}</dt><dd><code>{{ where(st.card.a.folder) }}</code><template v-if="local(st.card.a)"> · {{ t('asv.local') }}</template></dd>
           <template v-if="st.card.a.note"><dt>{{ t('asv.f.note') }}</dt><dd>{{ st.card.a.note }}</dd></template>
@@ -705,6 +760,11 @@ export default {
             <template v-if="st.sel.note"><dt>{{ t('asv.f.note') }}</dt><dd>{{ st.sel.note }}</dd></template>
             <template v-if="st.sel.source"><dt>{{ t('asv.f.source') }}</dt><dd><a :href="st.sel.source" target="_blank" rel="noopener noreferrer">{{ shortUrl(st.sel.source) }} ↗</a></dd></template>
             <template v-if="st.sel.level"><dt>{{ t('asv.f.level') }}</dt><dd>{{ st.sel.level }}</dd></template>
+            <dt>{{ t('asv.f.tags') }}</dt><dd class="asv-tags">
+              <span v-for="x in (st.sel.tags || [])" :key="x" class="asv-tag">#{{ x }}<button v-if="!st.sel.host && !st.sel.sibling" type="button" :aria-label="t('asv.tags.drop', { tag: x })" :title="t('asv.tags.drop', { tag: x })" @click="dropTag(st.sel, x)">×</button></span>
+              <template v-if="!st.sel.host && !st.sel.sibling"><input id="asv-tagnew" v-model="st.tagNew" class="inp asv-taginp" list="asv-taglist" autocomplete="off" :placeholder="t('asv.tags.ph')" :aria-label="t('asv.tags.ph')" @keydown.enter.prevent="addTag()" @keydown="$event.key === ',' && ($event.preventDefault(), addTag())" @blur="st.tagNew && addTag()"><datalist id="asv-taglist"><option v-for="x in allTags" :key="x" :value="x"></option></datalist></template>
+              <span v-else-if="!(st.sel.tags || []).length" class="never">{{ t('asv.tags.none') }}</span>
+            </dd>
             <template v-if="st.sel.task"><dt>{{ t('asv.f.task') }}</dt><dd>{{ st.sel.task }}</dd></template>
             <template v-if="st.sel.ticket"><dt>{{ t('asv.f.ticket') }}</dt><dd><a :href="st.sel.ticket" target="_blank" rel="noopener noreferrer">{{ st.sel.ticketName || ticketLabel(st.sel.ticket) }} ↗</a></dd></template>
             <template v-if="st.sel.session"><dt>{{ t('asv.f.session') }}</dt><dd><code>{{ st.sel.session }}</code></dd></template>

@@ -137,7 +137,9 @@ export function mdToHtml(src, opts = {}) {
       i++;
       // a Mermaid diagram: its text, labelled, never drawn (see the head of this file)
       if (/^mermaid$/i.test(lang)) { out.push(`<figure class="md-diagram" data-lang="mermaid"><figcaption>${esc(label('markdown.mermaid', 'Mermaid'))}</figcaption><pre class="md-code" data-lang="mermaid">${esc(code.join('\n'))}</pre></figure>`); continue; }
-      out.push(`<pre class="md-code" data-lang="${esc(lang)}"${cardName ? ` data-card="${cardName}"` : ''}>${esc(code.join('\n'))}</pre>`);
+      // ```html startseite.html: the file's name goes along (core/preview.js names her pages by it)
+      const fileName = /^html?$/i.test(lang) && w[1] ? w[1].slice(0, 80) : '';
+      out.push(`<pre class="md-code" data-lang="${esc(lang.toLowerCase() === 'htm' ? 'html' : lang)}"${cardName ? ` data-card="${cardName}"` : ''}${fileName ? ` data-name="${esc(fileName)}"` : ''}>${esc(code.join('\n'))}</pre>`);
       continue;
     }
     if (/^\s*\|.*\|\s*$/.test(raw)) {

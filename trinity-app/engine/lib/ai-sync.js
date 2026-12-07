@@ -61,7 +61,7 @@ function settings(root) {
   const regeln = {};
   for (const t of TYPES) regeln[t] = RULES.includes(s.regeln && s.regeln[t]) ? s.regeln[t] : DEFAULT_RULE;
   const w = s.wann && typeof s.wann === 'object' ? s.wann : {};
-  const wann = { grund: WANN.includes(w.grund) ? w.grund : 'speichern', minuten: Number.isInteger(w.minuten) && w.minuten >= 1 && w.minuten <= 1440 ? w.minuten : 5,
+  const wann = { grund: WANN.includes(w.grund) ? w.grund : 'knopf', minuten: Number.isInteger(w.minuten) && w.minuten >= 1 && w.minuten <= 1440 ? w.minuten : 5,
     ausnahmen: (Array.isArray(w.ausnahmen) ? w.ausnahmen : []).filter(a => a && WANN.includes(a.wann) && (!a.type || TYPES.includes(a.type)) && (!a.ai || typeof a.ai === 'string')).map(a => ({ ai: a.ai || '', type: a.type || '', wann: a.wann })) };
   return { regeln, ki: typeof s.ki === 'string' ? s.ki : '', wann, repo: s.repo !== false };
 }
@@ -113,8 +113,8 @@ function baseMap(root) {
   return { ...readJson(baseProject(root), {}), ...Object.fromEntries(Object.entries(readJson(baseHere(root), {})).map(([f, v]) => [path.resolve(f), v])) };
 }
 /** A writer wrote (or found unchanged) a copy at an AI: that is the base of the next sync. */
-function wrote(root, file, text) {
-  const local = inProject(root, file);
+function wrote(root, file, text, { here = false } = {}) {
+  const local = !here && inProject(root, file);
   const store = local ? baseProject(root) : baseHere(root);
   const key = local ? slash(path.relative(root, path.resolve(file))) : path.resolve(file);
   const had = readJson(store, {});
@@ -167,9 +167,13 @@ const TRANSLATORS = {
       const out = {};
       const src = Object.fromEntries(require('./skills').list(root).map(s => [s.id, s.file]));
       for (const [f, w] of Object.entries(place.desired(root, st))) out[f] = { text: w.text, level: w.level, ai: w.system, puzzle: w.skill, source: src[w.skill] };
+      // Claude Code's copies (.claude/skills, written by sync-skills.js)
+      if (st.systems.claude) for (const [id, text] of Object.entries(claudeSkills(root))) {
+        out[claudeSkillFile(root, id)] = { text, level: 'project', ai: 'claude', puzzle: id, source: src[id], mirror: true };
+      }
       return out;
     },
-    base(root) { return require('./skills-place').manifests(root); },
+    base(root) { return { ...baseMap(root), ...require('./skills-place').manifests(root) }; },
     /** after a merge: the new source, then this file in the AI's form, remembered */
     write(root, file, row, merged) {
       const place = require('./skills-place');
@@ -181,6 +185,7 @@ const TRANSLATORS = {
     overwrite(root, file, row) {
       mkdirp(path.dirname(file));
       fs.writeFileSync(file, row.text, 'utf8');
+      if (file === claudeSkillFile(root, row.puzzle)) { wrote(root, file, row.text, { here: true }); return { ok: true, touched: [] }; }
       require('./skills-place').remember(root, file, { hash: hash(row.text), system: row.ai, skill: row.puzzle, level: row.level });
       seen(root, row.text);
       return { ok: true, touched: row.level === 'project' ? [file] : [] };
@@ -261,7 +266,44 @@ const TRANSLATORS = {
     },
     form: 'an agent file: frontmatter (name, description, tools as neutral names, model, uses-skills …) and the prompt in Markdown',
   },
+
+  // own areas (lib/ai-areas.js): files as they are, the originals in trinity-brain/ai/_areas/<name>/
+  eigen: {
+    generic: true,
+    want(root) { return require('./ai-areas').want(root); },
+    base: baseMap,
+    write(root, file, row, merged) {
+      if (!row.source || !isInside(require('./ai-areas').dirOf(root), row.source)) return { ok: false, error: 'readonly' };
+      fs.writeFileSync(row.source, merged, 'utf8');
+      return { ok: true, touched: [row.source] };
+    },
+    overwrite(root, file, row) {
+      mkdirp(path.dirname(file));
+      fs.writeFileSync(file, row.text, 'utf8');
+      wrote(root, file, row.text);
+      return { ok: true, touched: row.level === 'project' ? [file, baseProject(root)] : [] };
+    },
+    form: 'the file as it is',
+  },
 };
+const claudeSkillFile = (root, id) => path.join(root, '.claude', 'skills', id, 'SKILL.md');
+/** id → the SKILL.md sync-skills.js writes for Claude Code (skills that are on, no drafts). */
+function claudeSkills(root) {
+  const S = require('./skills'), F = require('./skill-frontmatter'), kern = require('./core'), out = {};
+  const types = F.loadActiveTestTypes(root), cfg = S.readConfig(root).skills || {};
+  for (const s of S.list(root)) {
+    const meta = F.parseSkillFrontmatter(path.dirname(s.file));
+    if (!kern.skillAllowed(root, s.id) || F.isDraftMeta(meta) || !F.skillMatchesTestTypes(meta, types)) continue;
+    out[s.id] = claudeSkillText(root, s.id, fs.readFileSync(s.file, 'utf8'), cfg[s.id]);
+  }
+  return out;
+}
+/** The skill's text with its „Nutzt“ part and hook notes, as Claude Code gets it. */
+function claudeSkillText(root, id, text, picks = {}) {
+  const uses = Object.fromEntries(['rules', 'modules', 'docs', 'conventions', 'mcp'].map(k => [k, picks[k] || []]));
+  if (!(picks.hooks || []).length && !Object.values(uses).some(l => l.length)) return text;
+  return require('./hooks').skillText(root, id, require('./skills').copyText2(root, text, uses));
+}
 const isInside = (dir, f) => { const r = path.relative(dir, f); return !!r && !r.startsWith('..') && !path.isAbsolute(r); };
 
 function stateOf(cur, want, prev) {
@@ -277,24 +319,28 @@ function stateOf(cur, want, prev) {
 function rows(root, { withText = false } = {}) {
   const rules = settings(root).regeln;
   const props = readJson(proposalsFile(root), {});
-  const out = [];
+  const out = [], taken = new Set();
   for (const [type, tr] of Object.entries(TRANSLATORS)) {
     if (rules[type] === 'aus') continue;
     const want = tr.want(root), had = tr.base(root);
     for (const [f, w] of Object.entries(want)) {
       const id = label(root, f, w.level);
+      if (taken.has(f)) continue;   // an own area on top of a folder Trinity already compares
+      taken.add(f);
       const prev = had[slash(path.relative(root, f))] || had[f] || null;
       const cur = readOr(f);
       const kept = keptOf(root)[id];
-      const state = kept && cur !== null && kept === hash(cur) && cur !== w.text ? 'kept' : stateOf(cur, w.text, prev);
-      if (state === 'same') { if (tr.generic) wrote(root, f, w.text); else seen(root, w.text); }
-      const row = { id, file: f, ai: w.ai, type, puzzle: w.puzzle, level: w.level, state, source: w.source, rule: rules[type] };
-      if (props[id] && props[id].ki === (cur === null ? '' : hash(cur))) row.proposal = props[id];
+      const state = kept && cur !== null && kept === hash(cur) && cur !== w.text ? 'kept'
+        // Claude's skills were always overwritten: without a base the copy is only old
+        : w.mirror && !prev && cur !== null && cur !== w.text ? 'brain' : stateOf(cur, w.text, prev);
+      if (state === 'same') { if (w.mirror) wrote(root, f, w.text, { here: true }); else if (tr.generic) wrote(root, f, w.text); else seen(root, w.text); }
+      const row = { id, file: f, ai: w.ai, type, puzzle: w.puzzle, level: w.level, state, source: w.source, rule: rules[type] || 'vorschlag', ...(w.area ? { area: w.area } : {}) };
+      if (props[id] && props[id].ki === (cur === null ? '' : hash(cur)) && (!props[id].src || props[id].src === hash((w.source && readOr(w.source)) || ''))) row.proposal = props[id];
       if (withText) Object.assign(row, { text: w.text, cur, base: prev ? baseText(root, prev.hash) : null });
       out.push(row);
     }
   }
-  out.push(...foundRows(root, rules, withText));
+  out.push(...foundRows(root, rules, withText), ...foundFiles(root, rules, taken));
   return out;
 }
 
@@ -313,6 +359,44 @@ function foundRows(root, rules, withText) {
     id: x.file + '#' + x.name, file: path.join(paths(root).host, x.file), ai: x.target, type: 'mcp', puzzle: x.name, level: 'project', state: 'foreign', rule: rules.mcp,
     found: true, proposal: { why: x.url || x.command, at: '' }, ...(withText ? { text: null, cur: JSON.stringify(x, null, 2), base: null } : {}),
   }));
+}
+/** Files an AI has and Trinity does not: skills made there, files in an own area. Only a person makes them an original. */
+function foundFiles(root, rules, taken) {
+  const gone = readJson(dismissedFile(root), {}), out = [];
+  const add = r => { if (!taken.has(r.file) && gone[r.id] !== hash(r.cur)) { taken.add(r.file); out.push({ state: 'foreign', rule: 'vorschlag', found: true, text: null, base: null, proposal: { why: '', at: '' }, ...r }); } };
+  if (rules.skills !== 'aus' && rules.skills !== 'brain') {
+    const place = require('./skills-place');
+    for (const x of place.found(root)) {
+      // a person's own skills on this machine stay theirs
+      const file = path.resolve(root, x.path), cur = x.level === 'project' ? readOr(file) : null;
+      if (cur !== null) add({ id: x.path, file, ai: x.system, type: 'skills', puzzle: x.id, level: 'project', cur });
+    }
+  }
+  const A = require('./ai-areas');
+  for (const x of A.found(root)) add({ id: label(root, x.file, x.level), file: x.file, ai: x.ai, type: 'eigen', area: x.area, puzzle: x.puzzle, level: x.level, cur: x.text, slug: x.slug });
+  return out;
+}
+/** A found skill or file becomes an original. → { ok, touched } */
+function adoptFile(root, r) {
+  if (r.type === 'eigen') return require('./ai-areas').adopt(root, { slug: r.slug, puzzle: r.puzzle, text: r.cur });
+  const dest = path.join(paths(root).skillsDir, r.puzzle);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(r.puzzle)) return { ok: false, error: 'name' };
+  if (fs.existsSync(dest)) return { ok: false, error: 'exists' };
+  const touched = [];
+  if (path.basename(r.file) === 'SKILL.md') {
+    const walk = (from, to) => { for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+      const a = path.join(from, e.name), b = path.join(to, e.name);
+      if (e.isDirectory()) walk(a, b); else if (e.isFile()) { mkdirp(to); fs.copyFileSync(a, b); touched.push(b); }
+    } };
+    walk(path.dirname(r.file), dest);
+  } else {
+    const first = (r.cur.split('\n').find(l => l.trim() && !/^[#<-]/.test(l.trim())) || r.puzzle).trim().slice(0, 200);
+    const text = /^---\r?\n[\s\S]*?\r?\n---/.test(r.cur) ? r.cur : `---\nname: ${r.puzzle}\ndescription: ${JSON.stringify(first)}\n---\n\n${r.cur}`;
+    mkdirp(dest);
+    fs.writeFileSync(path.join(dest, 'SKILL.md'), text, 'utf8');
+    touched.push(path.join(dest, 'SKILL.md'));
+  }
+  return { ok: true, touched };
 }
 const pub = r => ({ id: r.id, ai: r.ai, type: r.type, puzzle: r.puzzle, level: r.level, state: r.state, rule: r.rule, ...(r.proposal ? { proposal: { why: r.proposal.why, at: r.proposal.at } } : {}) });
 
@@ -363,7 +447,7 @@ function connectionOf(root, id) {
   const all = ai.all(root);
   return (want && all.find(c => c.id === want)) || all[0] || null;
 }
-function prompt(root, r, sourceText) {
+function prompt(root, r, sourceText, note = '', others = []) {
   const tr = TRANSLATORS[r.type];
   const system = [
     'You merge two versions of one puzzle of a project brain. The brain is the one source; every AI system gets a copy in its own form.',
@@ -377,6 +461,8 @@ function prompt(root, r, sourceText) {
     '', `The brain file now (${r.source ? slash(path.relative(root, r.source)) : '?'}):`, '<<<BRAIN', sourceText || '', 'BRAIN>>>',
     '', `The copy at the AI now (${r.id}):`, '<<<AI', r.cur || '', 'AI>>>',
     ...(r.base ? ['', 'What Trinity wrote there last time (the common base):', '<<<BASE', r.base, 'BASE>>>'] : []),
+    ...others.flatMap(o => ['', `The copy at another AI, changed as well (${o.ai}, ${o.id}). Bring both together:`, '<<<OTHER', o.cur || '', 'OTHER>>>']),
+    ...(note ? ['', 'What the person wants. This decides over everything above:', '<<<PERSON', note, 'PERSON>>>'] : []),
   ].join('\n');
   return { system, user };
 }
@@ -387,14 +473,15 @@ function parseAnswer(text) {
   return { text: m[1].replace(/\s+$/, '') + '\n', why: why.trim().slice(0, 300) };
 }
 async function merge(root, id, opts = {}) {
-  const r = rows(root, { withText: true }).find(x => x.id === id);
+  const all = rows(root, { withText: true }), r = all.find(x => x.id === id);
   if (!r) return { ok: false, error: 'missing' };
+  const others = (Array.isArray(opts.with) ? opts.with : []).map(o => all.find(x => x.id === o)).filter(x => x && x !== r && !x.found && x.source === r.source);
   if (!['ki', 'both', 'foreign'].includes(r.state)) return { ok: false, error: 'nothing' };
   const sourceText = r.source ? readOr(r.source) : null;
   const chat = opts.chat || require('./ai').chat;
   const conn = opts.chat ? { id: opts.connection || 'test' } : connectionOf(root, opts.connection);
   if (!conn) return { ok: false, error: 'connection' };
-  const { system, user } = prompt(root, r, sourceText);
+  const { system, user } = prompt(root, r, sourceText, String(opts.note || '').slice(0, 4000), others);
   let buf = '', failed = null;
   await chat(root, { id: conn.id, model: opts.model, system, noTools: true, messages: [{ role: 'user', content: user }], signal: opts.signal }, ev => {
     if (ev.type === 'text') buf += ev.text; else if (ev.type === 'error') failed = ev;
@@ -402,13 +489,15 @@ async function merge(root, id, opts = {}) {
   if (failed) return { ok: false, error: 'ai', detail: failed.detail || failed.code || '' };
   const a = parseAnswer(buf);
   if (!a) return { ok: false, error: 'answer' };
-  return { ok: true, text: a.text, why: a.why, row: r };
+  return { ok: true, text: a.text, why: a.why, row: r, with: others.map(o => ({ id: o.id, ki: hash(o.cur || '') })) };
 }
 
 // ── take, overwrite, propose ──
-function propose(root, r, a) {
+function propose(root, r, a, note = '') {
   const all = readJson(proposalsFile(root), {});
-  all[r.id] = { text: a.text, why: a.why, at: new Date().toISOString(), ki: r.cur === null ? '' : hash(r.cur), puzzle: r.puzzle, type: r.type };
+  all[r.id] = { text: a.text, why: a.why, at: new Date().toISOString(), ki: r.cur === null ? '' : hash(r.cur), puzzle: r.puzzle, type: r.type, ...(note ? { note } : {}), ...(a.with && a.with.length ? { with: a.with } : {}),
+    // the original it was made from: once that changed, the proposal is old
+    src: hash((r.source && readOr(r.source)) || '') };
   writeJson(proposalsFile(root), all);
 }
 function forget(root, id) {
@@ -435,6 +524,20 @@ function take(root, r, text) {
 function decide(root, id, choice, { commit = false } = {}) {
   const r = rows(root, { withText: true }).find(x => x.id === id);
   if (!r) return { ok: false, error: 'missing' };
+  if (r.found && r.type !== 'mcp') {
+    let touched = [];
+    if (choice === 'take') {
+      const a = adoptFile(root, r);
+      if (!a.ok) return a;
+      // the file the person took is the base from now on: it gets Trinity's form, the other AIs get a copy
+      const now = TRANSLATORS[r.type].want(root)[r.file];
+      const o = now ? TRANSLATORS[r.type].overwrite(root, r.file, { ...r, text: now.text }) : { touched: [] };
+      touched = [...a.touched, ...o.touched, ...place(root, { commit }).touched];
+    } else if (choice === 'drop' || choice === 'keep') { const g = readJson(dismissedFile(root), {}); g[r.id] = hash(r.cur); writeJson(dismissedFile(root), g); }
+    else return { ok: false, error: 'choice' };
+    const c = commit && touched.length ? require('./flows').saved(root, true, [...new Set(touched)], 'trinity: ' + require('./i18n').commitMsg(root, 'aisync.decide', { puzzle: r.puzzle }), false) : {};
+    return { ok: true, id, choice, committed: !!c.committed };
+  }
   if (r.found) {
     if (choice === 'take') { const a = require('./mcp').adopt(root, r.puzzle, { commit }); return a.ok ? { ok: true, id, choice, committed: !!a.committed } : { ok: false, error: a.error || 'adopt' }; }
     if (choice === 'drop') { const g = readJson(dismissedFile(root), {}); g['mcp:' + r.puzzle] = new Date().toISOString(); writeJson(dismissedFile(root), g); return { ok: true, id, choice, committed: false }; }
@@ -443,7 +546,13 @@ function decide(root, id, choice, { commit = false } = {}) {
   let res;
   if (choice === 'take') {
     if (!r.proposal) return { ok: false, error: 'proposal' };
-    res = take(root, r, readJson(proposalsFile(root), {})[id].text);
+    const p = readJson(proposalsFile(root), {})[id];
+    res = take(root, r, p.text);
+    // copies of other AIs that went into it and did not change since: they get the merged original
+    if (res.ok) for (const o of p.with || []) {
+      const x = rows(root, { withText: true }).find(y => y.id === o.id);
+      if (x && x.text !== null && hash(x.cur || '') === o.ki) res.touched.push(...TRANSLATORS[x.type].overwrite(root, x.file, x).touched);
+    }
   } else if (choice === 'brain') { forget(root, id); res = TRANSLATORS[r.type].overwrite(root, r.file, r); }
   else if (choice === 'drop') { forget(root, id); res = { ok: true, touched: [] }; }
   else if (choice === 'keep') {
@@ -463,20 +572,23 @@ function decide(root, id, choice, { commit = false } = {}) {
   const c = commit && all.length ? require('./flows').saved(root, true, [...new Set(all)], 'trinity: ' + require('./i18n').commitMsg(root, 'aisync.decide', { puzzle: r.puzzle }), false) : {};
   return { ok: true, id, choice, committed: !!((placed && placed.committed) || c.committed) };
 }
-/** Agents for every AI but Claude Code (sync-skills.js writes those): new ones, and ours where the AI changed nothing. */
-function placeAgents(root) {
+/**
+ * Agents for every AI but Claude Code (sync-skills.js writes those) and the files of own areas: new ones, and ours
+ * where the AI changed nothing.
+ */
+function placeAgents(root, type = 'agents') {
   const touched = [], held = [];
   const m = baseMap(root);
-  for (const [f, w] of Object.entries(TRANSLATORS.agents.want(root))) {
-    if (w.ai === 'claude') continue;
+  for (const [f, w] of Object.entries(TRANSLATORS[type].want(root))) {
+    if (type === 'agents' && w.ai === 'claude') continue;
     const cur = readOr(f);
     if (cur === w.text) { wrote(root, f, w.text); continue; }
-    const prev = m[slash(path.relative(root, f))];
-    if (cur !== null && (!prev || hold(root, 'agents', f, w.text))) { held.push(slash(path.relative(root, f))); continue; }
+    const prev = m[slash(path.relative(root, f))] || m[f];
+    if (cur !== null && (!prev || hold(root, type, f, w.text))) { held.push(slash(path.relative(root, f))); continue; }
     mkdirp(path.dirname(f));
     fs.writeFileSync(f, w.text, 'utf8');
     wrote(root, f, w.text);
-    touched.push(f);
+    if (w.level !== 'global') touched.push(f);
   }
   return { touched, held };
 }
@@ -485,9 +597,9 @@ function place(root, { commit = false } = {}) {
   const r = require('./skills-place').apply(root, require('./skills-place').readSettingsDraft(root), { commit });
   // the other types' writers (lib/rules.js …): what they wrote goes into the sync's own commit
   const rl = require('./rules').placeAll(root);
-  const ag = placeAgents(root);
-  const touched = [...rl.touched, ...ag.touched];
-  return { committed: !!r.committed, kept: r.kept || [], held: [...(r.held || []), ...rl.held, ...ag.held], touched: [...touched, ...(touched.length ? baseFiles(root) : [])] };
+  const ag = placeAgents(root), ow = placeAgents(root, 'eigen');
+  const touched = [...rl.touched, ...ag.touched, ...ow.touched];
+  return { committed: !!r.committed, kept: r.kept || [], held: [...(r.held || []), ...rl.held, ...ag.held, ...ow.held], touched: [...touched, ...(touched.length ? baseFiles(root) : [])] };
 }
 
 /**
@@ -524,7 +636,7 @@ async function sync(root, opts = {}) {
 async function mergeOne(root, id, opts = {}) {
   const a = await merge(root, id, opts);
   if (!a.ok) return a;
-  propose(root, a.row, a);
+  propose(root, a.row, a, String(opts.note || '').slice(0, 4000));
   return { ok: true, id, why: a.why, text: a.text };
 }
 
@@ -597,4 +709,4 @@ function repoSwitch(root, inRepo) {
   return [gi];
 }
 
-module.exports = { WANN, tick, wannOf, mergeOne, outputs, repoSwitch, brainSig, matrix, TYPES, RULES, TRANSLATORS, settings, saveSettings, ruleOf, settingsFile, seen, wrote, forgetBase, baseFiles, hold, baseMap, stateOf, status, one, merge, sync, decide, connectionOf, parseAnswer };
+module.exports = { rows, place, hash, keptOf, keepFile, lastFile, dismissedFile, claudeSkillText, claudeSkillFile, WANN, tick, wannOf, mergeOne, outputs, repoSwitch, brainSig, matrix, TYPES, RULES, TRANSLATORS, settings, saveSettings, ruleOf, settingsFile, seen, wrote, forgetBase, baseFiles, hold, baseMap, stateOf, status, one, merge, sync, decide, connectionOf, parseAnswer };

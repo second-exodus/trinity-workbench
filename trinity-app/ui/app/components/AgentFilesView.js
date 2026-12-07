@@ -12,7 +12,6 @@ import ModeSeg from './ModeSeg.js';
 import ChangePanel from './ChangePanel.js';
 import RegistryPanel from './RegistryPanel.js';
 import AiEntryForm from './AiEntryForm.js';
-import AiSyncView from './AiSyncView.js';
 
 /**
  * Brain › Agents › PFC (engine/lib/agent-files.js): the files each AI reads first. PFC is for every
@@ -28,7 +27,7 @@ const clone = x => JSON.parse(JSON.stringify(x));
 // T-C3RC: a new AI is an entry (lib/ai-systems.js) — Codex, Gemini CLI, Aider as templates, or one's own (components/AiEntryForm.js)
 
 export default {
-  components: { PageHead, SearchBar, StateLine, ModeSeg, ChangePanel, RegistryPanel, AiEntryForm, AiSyncView },
+  components: { PageHead, SearchBar, StateLine, ModeSeg, ChangePanel, RegistryPanel, AiEntryForm },
   // embedded: a tab in Brain › Agents (the sentence instead of a heading)
   props: { embedded: { type: Boolean, default: false } },
   setup() {
@@ -272,8 +271,6 @@ export default {
 
     <!-- every PFC -->
     <template v-else-if="st.data && st.page">
-      <!-- T-C3RC: der Abgleich zwischen Brain und den KIs -->
-      <AiSyncView />
       <div class="mig">
         <span>{{ st.data.rules.length ? t('afv.rules', { names: st.data.rules.map(r => r.name).join(', ') }) : t('afv.rules.none') }}</span>
         <button class="btn" type="button" @click="openSettings('agentfiles')">{{ t('afv.settings') }}</button>

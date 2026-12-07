@@ -315,8 +315,15 @@ function mirrorSkill(name, from) {
     const rel = path.relative(from, file);
     const dest = path.join(into, rel);
     let outcome;
-    if (rel === 'SKILL.md' && decorate) {
-      outcome = place(dest, decoratedSkillText(name, file, picks));
+    if (rel === 'SKILL.md') {
+      const aiSync = require('./lib/ai-sync');
+      const bytes = decorate ? decoratedSkillText(name, file, picks) : fs.readFileSync(file);
+      const text = bytes.toString('utf8');
+      // changed at the AI since Trinity wrote it: it waits in the Abgleich (lib/ai-sync.js)
+      if (aiSync.hold(ROOT, 'skills', dest, text)) { say(`  ! held:      .claude/skills/${name}/${rel} (changed at the AI — see Abgleich)`); continue; }
+      mkdirp(path.dirname(dest));
+      outcome = place(dest, bytes, () => (decorate ? fs.writeFileSync(dest, bytes) : fs.copyFileSync(file, dest)));
+      if (!DRY) aiSync.wrote(ROOT, dest, text, { here: true });
     } else {
       // plain copy (keeps file modes); the folder is created even on a dry run, as before
       mkdirp(path.dirname(dest));

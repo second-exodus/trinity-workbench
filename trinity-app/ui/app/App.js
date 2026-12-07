@@ -19,6 +19,7 @@ import { updates, loadUpdates } from './core/updates.js';
 import Coach from './components/Coach.js';
 import TrinityAwake from './components/TrinityAwake.js';
 import GitChip from './components/GitChip.js';
+import ProjectSwitch from './components/ProjectSwitch.js';
 import FlowFooter from './components/FlowFooter.js';
 import Splash from './components/Splash.js';
 import { Icon } from './components/Icon.js';
@@ -32,6 +33,7 @@ import PlatformCall from './components/PlatformCall.js';
 import PlatformAfter from './components/PlatformAfter.js';
 import PlatformRing from './components/PlatformRing.js';
 import NotifyBell from './components/NotifyBell.js';
+import AbgleichButton from './components/AbgleichButton.js';
 import { chat } from './core/chat.js';
 import { platformOn, platform, watchHandIns } from './core/platform.js';
 import { s3, steps as s3Steps, doneRun } from './core/setup3.js';
@@ -51,7 +53,7 @@ const Platform = lazy(() => import('./screens/Platform.js'));
 const Community = lazy(() => import('./screens/Community.js'));
 
 export default {
-  components: { BarTools, DesignWorkbench, WorkroomChip, Community, CommunityDialogs, LeaveAsk, AiChat, ChatWindow, StageModal, FocusMini, FocusModal, PointOverlay, PlatformCall, PlatformAfter, PlatformRing, NotifyBell, Welcome, Concept, Bridge, Setup, Installer, Home, Settings, LiveScreen, Platform, LookPanel, Coach, TrinityAwake, GitChip, FlowFooter, Splash, Icon },
+  components: { BarTools, DesignWorkbench, WorkroomChip, Community, CommunityDialogs, LeaveAsk, AiChat, ChatWindow, StageModal, FocusMini, FocusModal, PointOverlay, PlatformCall, PlatformAfter, PlatformRing, AbgleichButton, NotifyBell, Welcome, Concept, Bridge, Setup, Installer, Home, Settings, LiveScreen, Platform, LookPanel, Coach, TrinityAwake, GitChip, ProjectSwitch, FlowFooter, Splash, Icon },
   setup() {
     // a design's logo that is not there (a team design whose images lie in another project): the Trinity sign instead of a broken picture
     const logoBad = ref('');
@@ -147,7 +149,7 @@ export default {
         <button v-if="areaContext && app.screen === 'community' && community.url && !community.signedIn" type="button" class="here area-context" data-coach="here" :title="t('cmw.signinHere')" @click="openCommunity('/anmelden')"><span>{{ areaContext[0] }}</span><b>{{ areaContext[1] }}</b></button>
         <span v-else-if="areaContext" class="here area-context" data-coach="here" :title="areaContext.join(' ')"><span>{{ areaContext[0] }}</span><b>{{ areaContext[1] }}</b></span>
         <span v-else-if="inst" class="here inst-chip"><span class="lbl-long">{{ t('inst.chip') }}</span>&nbsp;<b>{{ (app.bench && app.bench.host) || projectName() }}</b></span>
-        <span v-else class="here" data-coach="here" :title="t('bar.here.title')"><span class="lbl-long">{{ t('bar.localProject') }}</span>&nbsp;<b>{{ projectName() }}</b></span>
+        <ProjectSwitch v-else />
         <GitChip v-if="!inst" />
       </div>
       <!-- the three parts that make Trinity: this workbench, the company's platform, trinity-community. A part not connected
@@ -167,10 +169,12 @@ export default {
           <button type="button" :aria-current="flow === 'setup' ? 'step' : null" @click="jump('setup')"><span class="n">2</span> {{ t('flow.setup') }}</button>
         </span>
         <span class="step-label">{{ stepLabel }}</span>
-        <WorkroomChip v-if="!flow && app.screen !== 'loading' && !inst" />
-        <!-- Mitteilungen (1.60): the bell left of Live, everywhere in the workbench (not in the flows, not in a frame) -->
-        <NotifyBell v-if="partsShown" />
+        <!-- Live first, at the left end of the right-hand group (the person, 2026-12-03) -->
         <button v-if="verlauf.on && !flow && app.screen !== 'loading' && !inst" class="live-btn" data-coach="live" :class="{ on: app.screen === 'live', busy: liveN }" type="button" :title="liveN ? t('bar.live.busy', { n: liveN }) : t('bar.live')" @click="toggleLive"><i aria-hidden="true"></i>{{ t('bar.live.label') }}<b v-if="liveN">{{ liveN }}</b></button>
+        <WorkroomChip v-if="!flow && app.screen !== 'loading' && !inst" />
+        <!-- Mitteilungen (1.60): the bell, everywhere in the workbench (not in the flows, not in a frame) -->
+        <AbgleichButton v-if="partsShown && !inst" />
+        <NotifyBell v-if="partsShown" />
         <a v-if="app.screen === 'community' && community.url && !community.settings" class="bar-browser" :href="cmBrowser" target="_blank" rel="noopener" :title="t('cmw.browser')" :aria-label="t('cmw.browser')"><span class="bar-browser-t">{{ t('cmw.browser') }} </span>↗</a>
         <span class="abl-help">
           <span ref="helpBtn" class="btm-wrap"><BarTools @explain="help" /></span>

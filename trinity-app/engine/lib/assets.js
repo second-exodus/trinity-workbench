@@ -375,7 +375,8 @@ function list(root) {
         const abs = path.join(dir, ent.name);
         // beside the workbench: nothing hidden (dot folders and files), never the workbench itself (its folders show it)
         if (beside && (ent.name.startsWith('.') || abs === top)) continue;
-        if (ent.isDirectory()) { if (ent.name !== runs && !/^(\.git|node_modules|runs|laeufe)$/.test(ent.name)) walk(abs); continue; }
+        // _blob: the pictures a page copied from claude.ai loads (its /_blob/ addresses); parts of that page, not artifacts
+        if (ent.isDirectory()) { if (ent.name !== runs && !/^(\.git|node_modules|runs|laeufe|_blob)$/.test(ent.name)) walk(abs); continue; }
         if (seen.has(abs) || ent.name === meta.FILE || ent.name === '.gitignore') continue;
         const r = rel(root, abs);
         if (/(^|\/)links\.md$/i.test(r)) { seen.add(abs); out.push(...linksIn(root, abs).map(x => ({ ...x, folder: fr, ...ro }))); continue; }
@@ -436,7 +437,7 @@ function sweepInbox(root, now = Date.now()) {
 }
 const taskOf = r => ((/(?:^|\/)(T-[0-9A-Z]{4})(?:\/|$)/.exec(r) || [])[1] || '');
 // what a row says beyond the sentence: the original (a web address) and the level, when it names them
-const rowSays = r => ({ ...(r && r.source ? { source: r.source } : {}), ...(r && r.level ? { level: r.level } : {}) });
+const rowSays = r => ({ ...(r && r.source ? { source: r.source } : {}), ...(r && r.level ? { level: r.level } : {}), ...(r && r.tags && r.tags.length ? { tags: r.tags } : {}) });
 const dateIso = d => { const m = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(d || '')); return m ? new Date(`${m[1]}T${m[2] || '00'}:${m[3] || '00'}:00`).toISOString() : ''; };
 
 /** The links in a links.md: "- [title](url)" plus an optional second line "  <small>…</small>" with who and when. */
@@ -833,6 +834,22 @@ function describe(root, { file, url, text }) {
 }
 
 /**
+ * Set the tags of an asset (a file, or a URL with the ASSETS.md it is listed in), all at once. A file without
+ * a row gets one. → the ASSETS.md, or null
+ */
+function tag(root, { file, url, tags }) {
+  if (url) {
+    const dir = path.dirname(path.resolve(root, file));
+    if (!inside(root, dir)) return null;
+    return meta.setTags(root, dir, url, tags);
+  }
+  const abs = path.resolve(root, String(file || ''));
+  if (!inside(root, abs) || !fs.existsSync(abs)) return null;
+  const dir = path.dirname(abs), name = path.basename(abs);
+  return meta.setTags(root, dir, name, tags) || meta.upsert(root, dir, { target: name, tags });
+}
+
+/**
  * Move an asset to another folder of the library; its row goes along, links to it are set to the
  * new place. → { ok, file, touched: [abs] } | { ok: false, error }
  */
@@ -1008,4 +1025,4 @@ function gitPlace(root, abs) {
 }
 
 module.exports = { keepInbox, sweepInbox, INBOX_KEEP, remove, TYPES, RULES, SHOW, TEXT_PREVIEWS, HOSTS, VIA, STORE, RULE_STORE, FOR, ELSEWHERE, UPLOADED, LOCAL, KEEP, ME_FILE, localOf, keepOf, storeOf, cleanKeep, config, save, isMaterial, typeOf, roots, list, linksIn, containers, containerOf, saveContainer,
-  usedIn, rewriteRefs, ruleFor, fill, planPlace, place, importExisting, ASK_ABOVE, TEXT_EXT, ticketOf, describe, move, uploaded, sweep, fileFor, pagePart, gitPlace, cleanShow, cleanShowLine, look, slug };
+  usedIn, rewriteRefs, ruleFor, fill, planPlace, place, importExisting, ASK_ABOVE, TEXT_EXT, ticketOf, describe, tag, move, uploaded, sweep, fileFor, pagePart, gitPlace, cleanShow, cleanShowLine, look, slug };

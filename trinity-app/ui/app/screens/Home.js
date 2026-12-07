@@ -39,6 +39,7 @@ const FocusView = lazy(() => import('../components/FocusView.js'));
 const McpView = lazy(() => import('../components/McpView.js'));
 const AssetsView = lazy(() => import('../components/AssetsView.js'));
 const SecretsView = lazy(() => import('../components/SecretsView.js'));
+const AbgleichView = lazy(() => import('../components/AbgleichView.js'));   // opened by the icon in the header, no entry here
 
 // The sidebar: Übersicht, then Brain (what is shared) and Memory (what comes about here).
 // Brain and Memory fold away; open by default, remembered per person. Below them the own pages (core/navpages.js).
@@ -46,16 +47,16 @@ const NAV = {
   brain: ['areas', 'rules', 'conventions', 'skills', 'prompts', 'agents', 'hooks', 'mcp'],
   memory: ['project', 'docs', 'modules', 'tasks', 'assets', 'secrets', 'history'],
 };
-const BUILT = ['areas', 'overview', 'ai', 'fokus', 'assets', 'secrets', 'mcp', 'rules', 'conventions', 'hooks', 'modules', 'tasks', 'skills', 'prompts', 'agents', 'project', 'docs', 'history'];
+const BUILT = ['abgleich', 'areas', 'overview', 'ai', 'fokus', 'assets', 'secrets', 'mcp', 'rules', 'conventions', 'hooks', 'modules', 'tasks', 'skills', 'prompts', 'agents', 'project', 'docs', 'history'];
 const FOLD_KEY = 'trinity-nav-fold';
 // The page frame of every tab (design standard B, core/frame.js): read = reading column (max 980px), full = the whole width.
 // Both have the same padding, so pages of the same kind end at the same right edge. A sub-page may ask for the other frame.
-const FRAME = { project: 'read', history: 'read', skills: 'read', prompts: 'read', rules: 'read', conventions: 'read', hooks: 'read', mcp: 'read', agents: 'read', modules: 'read', docs: 'read', tasks: 'full', assets: 'full', secrets: 'read', overview: 'full', fokus: 'full', ai: 'full' };
+const FRAME = { project: 'read', history: 'read', skills: 'read', prompts: 'read', rules: 'read', conventions: 'read', hooks: 'read', mcp: 'read', agents: 'read', modules: 'read', docs: 'read', tasks: 'full', assets: 'full', secrets: 'read', overview: 'full', fokus: 'full', ai: 'full', abgleich: 'full' };
 
 /** Workbench home: the sidebar (Übersicht, Brain, Memory) and the tab it opens. */
 export default {
   directives: { focus: { mounted: el => { el.focus(); } } },
-  components: { AreaRegistry, Icon, PageView, NavOwn, BlockWriteAsk, NewsModal, AssetsView, SecretsView, McpView, History, TasksView, SkillsView, PromptsView, OverviewView, AgentsView, ProjectView, RulesView, ConventionsView, HooksView, AreasView, ModulesView, DocsView, FocusNav, FocusView },
+  components: { AbgleichView, AreaRegistry, Icon, PageView, NavOwn, BlockWriteAsk, NewsModal, AssetsView, SecretsView, McpView, History, TasksView, SkillsView, PromptsView, OverviewView, AgentsView, ProjectView, RulesView, ConventionsView, HooksView, AreasView, ModulesView, DocsView, FocusNav, FocusView },
   setup() {
     const copied = ref('');
     // another tab ends a Registry/Graph screen of an area (components/AreaRegistry.js)
@@ -173,6 +174,7 @@ export default {
     </div>
     <!-- the Trinity tab: the chat window (App.js, ChatWindow.js) grows into this place and covers it -->
     <div v-else-if="app.homeTab === 'ai'" class="home-main aic-host"></div>
+    <div v-else-if="app.homeTab === 'abgleich'" class="home-main" :class="frameOf"><AbgleichView /></div>
     <div v-else-if="app.homeTab === 'history'" class="home-main" :class="frameOf"><History /></div>
     <div v-else-if="app.homeTab === 'fokus'" class="home-main fk-host" :class="frameOf"><FocusView /></div>
     <div v-else-if="app.homeTab === 'tasks'" class="home-main" :class="frameOf"><TasksView /></div>

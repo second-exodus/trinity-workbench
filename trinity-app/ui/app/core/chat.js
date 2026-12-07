@@ -295,7 +295,13 @@ export async function send(text, attachments = [], { cmd = null } = {}) {
   const shown = [];
   for (let i = cur.messages.length - 1; i >= 0; i--) { const m = cur.messages[i]; if (m.role === 'assistant' && !m.card) break; if (m.card && m.content) shown.unshift(m.content); }
   cur.messages.push({ role: 'user', content: q, at: new Date().toISOString(), ...(atts.length ? { attachments: atts } : {}), ...(cmd ? { cmd } : {}) });
-  const history = cur.messages.filter(m => !m.error).map(m => ({ role: m.role, content: m.content }));
+  // two messages of one side in a row (a page changed by hand after her answer) go as one
+  const history = [];
+  for (const m of cur.messages.filter(x => !x.error)) {
+    const prev = history[history.length - 1];
+    if (prev && prev.role === m.role && m.role === 'assistant') prev.content += '\n\n' + m.content;
+    else history.push({ role: m.role, content: m.content });
+  }
   if (shown.length) history[history.length - 1].content = shown.join('\n') + '\n\n' + history[history.length - 1].content;
   // „liest mit“ (core/tools.js): the open console's last lines or the open file go along with this question only
   const seen = await toolContext();
@@ -353,6 +359,16 @@ export async function send(text, attachments = [], { cmd = null } = {}) {
   // where it was asked: a chat of the workbench stays one, also when trinity-internal was opened meanwhile
   await saveChat(cur, place);
   return true;
+}
+
+/**
+ * A page changed by hand on the canvas (LiveCanvas, „Eigenschaften“): its next version goes into the chat as a
+ * message of its own (marked hand), so the preview, the canvas and Trinity all see it as the page's newest version.
+ */
+export function addHandVersion(name, html, note) {
+  const cur = chat.cur;
+  cur.messages.push({ role: 'assistant', hand: true, content: String(note || '') + '\n\n```html ' + name + '\n' + html + '\n```', at: new Date().toISOString() });
+  if (cur.id && !chat.busy) saveChat(cur);
 }
 
 /**

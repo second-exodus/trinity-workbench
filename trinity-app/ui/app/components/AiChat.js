@@ -28,6 +28,8 @@ import { room, setThin, setFull, enter as enterRoom, leave as leaveRoom } from '
 import { openAs } from '../core/windows.js';
 import ToolDock from './ToolDock.js';
 import MicButton from './MicButton.js';
+import LivePreview from './LivePreview.js';
+import { preview, pagesOf, blocksOf, showPage, showApp, canvasAsk } from '../core/preview.js';
 import { play } from '../core/sounds.js';
 import { Icon, iconMarkup } from './Icon.js';
 import { activeIcons } from '../core/design-parts.js';
@@ -55,7 +57,7 @@ import { platform } from '../core/platform.js';
 const MARK = '<svg viewBox="46 27 164 164" aria-hidden="true"><polygon class="left" points="128,44 53,173.9 87.64,153.9 128,84"/><polygon class="base" points="53,173.9 203,173.9 168.36,153.9 87.64,153.9"/><polygon class="right" points="203,173.9 128,44 128,84 168.36,153.9"/></svg>';
 
 export default {
-  components: { WorkRoll, AiAsk, DrawBoard, ToolsList, ToolDock, AiChatLimit, MicButton, ConfirmRow, Icon, CommandCard, CommandsModal, ChatRunPane },
+  components: { WorkRoll, AiAsk, DrawBoard, ToolsList, ToolDock, AiChatLimit, MicButton, ConfirmRow, Icon, CommandCard, CommandsModal, ChatRunPane, LivePreview },
   // in the chat window (ChatWindow.js): canvas() and region() give her canvas over the page and the window,
   // mini says the window is small (she stands in the middle, miniSize() px), relayout() lets her fly as a cloud
   props: { overlay: { type: Boolean, default: false }, mini: { type: Boolean, default: false },
@@ -143,6 +145,21 @@ export default {
       if (!col) return;
       // a card (Karten im Chat, core/cards.js): her code block ```karte <name> becomes the card; its text stays inside
       for (const pre of col.querySelectorAll('.aic-md pre.md-code[data-card]')) cardify(pre, { onReply: v => { text.value = v; nextTick(() => { if (input.value) input.value.focus(); }); } });
+      // a page she wrote (```html, core/preview.js): a card that opens it in the preview beside the chat, as in Claude
+      const pages = pagesOf(chat.cur.messages);
+      for (const pre of col.querySelectorAll('.aic-md pre.md-code[data-lang="html"], .aic-md pre.md-code[data-lang="htm"]')) {
+        const text = pre.textContent;
+        const p = pages.find(x => x.versions.some(v => v.html === text));
+        if (!p) continue;
+        const ver = p.versions.findIndex(v => v.html === text);
+        const c = document.createElement('button');
+        c.type = 'button'; c.className = 'pv-card'; c.dataset.page = p.name; c.dataset.ver = String(ver);
+        c.innerHTML = `<span class="pv-card-ic">${iconMarkup('code')}</span><span><b></b><small></small></span><span class="pv-card-go"></span>`;
+        c.querySelector('b').textContent = p.name;
+        c.querySelector('small').textContent = t('pv.card', { n: ver + 1 });
+        c.querySelector('.pv-card-go').textContent = t('pv.open');
+        pre.replaceWith(c);
+      }
       for (const pre of col.querySelectorAll('.aic-md pre.md-code:not([data-card])')) {
         const acts = [['copy', t('aic.copy')], ['save', t('aic.saveas')]];
         if (shellName.value) acts.push(['ins', t('tl.ins', { name: shellName.value }) + ' – ' + t('tl.ins.title')]);
@@ -156,6 +173,27 @@ export default {
       for (const m of col.querySelectorAll('.aic-md a.md-linkcard')) card(m, 'link', ((m.querySelector('b') || {}).textContent || '') + ((m.querySelector('span') || {}).textContent || ''), [['open', t('aic.open')], ['link', t('aic.copylink')]]);
     }
     loadCards();
+    let answerAt = '';
+    watch(() => (chat.busy ? (chat.cur.messages[chat.cur.messages.length - 1] || {}).content : null), txt => {
+      if (txt == null) {
+        // her answer is done: the last page in it opens beside the big chat (as in Claude), the view back to the page
+        const m = chat.cur.messages[chat.cur.messages.length - 1];
+        const done = m && m.role === 'assistant' && m.at !== answerAt ? blocksOf(m.content).filter(b => b.done).pop() : null;
+        if (m) answerAt = m.at;
+        const was = preview.live ? preview.live.name : '';
+        preview.live = null;
+        if (!preview.picked) preview.view = 'preview';
+        if (done && !props.overlay && !props.mini) showPage(done.name);
+        else if (was && preview.open && preview.mode !== 'app') showPage(was);
+        return;
+      }
+      const bs = blocksOf(txt), last = bs[bs.length - 1];
+      if (!last || last.done) { if (preview.live) preview.live = null; return; }
+      if (!preview.live || preview.live.name !== last.name) {
+        preview.live = { name: last.name, html: last.html };
+        if (!props.overlay && !props.mini) { preview.open = true; if (preview.mode !== 'canvas') preview.mode = 'pages'; preview.name = last.name; preview.ver = -1; if (!preview.picked) preview.view = 'code'; }
+      } else preview.live.html = last.html;
+    });
     watch(() => [shellName.value, chat.busy, chat.cur.id, chat.cur.messages.length, cards.rev], () => { if (!chat.busy) nextTick(decorate); }, { immediate: true });
     watch(activeIcons, () => {
       for (const svg of colEl.value?.querySelectorAll('svg[data-icon]') || []) svg.outerHTML = iconMarkup(svg.dataset.icon);
@@ -220,6 +258,13 @@ export default {
       ? (drawing.value = { sketch: { kind: 'trinity-sketch', version: 1, shapes: s.shapes, relations: s.relations || [], board: true, lesson: s.lesson, n: Date.now() }, index: -1 })
       : openStage({ title: s.title || t('aic.sketch'), items: [{ kind: 'sketch', title: s.title || t('aic.sketch'), shapes: s.shapes, relations: s.relations || [] }] });
     async function onColClick(e) {
+      // a page she wrote: in the preview beside the big chat; from the small window or over the app, the big chat opens
+      const lvc = e.target.closest && e.target.closest('.pv-card');
+      if (lvc) {
+        showPage(lvc.dataset.page, Number(lvc.dataset.ver));
+        if (props.overlay || props.mini) { chat.overlay = false; app.homeTab = 'ai'; show('home'); }
+        return;
+      }
       // a picture in her answer opens large on her stage
       const pic = e.target.closest && e.target.closest('img[data-stage]');
       if (pic) { showImage(pic.getAttribute('src'), pic.getAttribute('alt') || ''); return; }
@@ -534,6 +579,8 @@ export default {
     onMounted(() => { if (!cmds.ready) loadCommands(); if (!cmds.owner) cmds.owner = myId; document.addEventListener('keydown', cmdKeys); });
     onBeforeUnmount(() => { if (cmds.owner === myId) cmds.owner = ''; document.removeEventListener('keydown', cmdKeys); });
 
+    // the canvas beside the chat (LiveCanvas) sends its instructions through this chat
+
     async function submit() {
       const q = text.value;
       const atts = pending.value.filter(p => p.status === 'ok').map(p => ({ file: p.file, name: p.name, type: p.type, size: p.size, ...(p.sketchFile ? { sketch: p.sketchFile } : {}) }));
@@ -550,7 +597,8 @@ export default {
       text.value = '';
       for (const p of pending.value) if (p.url) URL.revokeObjectURL(p.url);
       pending.value = [];
-      await send(q, atts);
+      // chosen on the canvas (the chip): the page and the element go along
+      await send(canvasAsk.ref && canvasAsk.wrap && !props.overlay && !props.mini ? canvasAsk.wrap(q) : q, atts);
       focus();
     }
     function onKey(e) { if (cmdKey(e)) return; if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } }
@@ -699,11 +747,13 @@ export default {
     function shift(dx, dy) { if (cf) cf.shift(dx, dy); }
     function toSettings() { chat.overlay = false; openSettings('ai'); }
 
-    return { startPick, canStart, openTasks, shareNow, needRows, runOn, runWho, runLine, needLabel, openNeed, showRunPane, listFilter, runsShown, openRun, noPool, noPoolText, chatWindow: () => openAs({ kind: 'chat' }, t('win.kind.chat')), inWindow: document.documentElement.classList.contains('win-page'), room, setThin, setFull, stage, reopenStage, tools, labelOf, docked, dockMax, readTool, toggleRead, onColClick, t, chat, cur, conn, text, menu, adding, addQ, openAdd, addList, addModel, sure, scroller, input, pickLabel, picks, more, choose, days, askRemove, doRemove, submit, onKey, grow,
+    const lvShown = computed(() => preview.open && !props.overlay && !props.mini && !document.documentElement.classList.contains('win-page'));
+    function togglePreview() { if (preview.open) { preview.open = false; return; } const ps = pagesOf(chat.cur.messages); if (ps.length) showPage(ps[0].name); else showApp(); }
+    return { preview, lvShown, canvasAsk, togglePreview, startPick, canStart, openTasks, shareNow, needRows, runOn, runWho, runLine, needLabel, openNeed, showRunPane, listFilter, runsShown, openRun, noPool, noPoolText, chatWindow: () => openAs({ kind: 'chat' }, t('win.kind.chat')), inWindow: document.documentElement.classList.contains('win-page'), room, setThin, setFull, stage, reopenStage, tools, labelOf, docked, dockMax, readTool, toggleRead, onColClick, t, chat, cur, conn, text, menu, adding, addQ, openAdd, addList, addModel, sure, scroller, input, pickLabel, picks, more, choose, days, askRemove, doRemove, submit, onKey, grow,
       openWorkflowDraft, workflowDraft, posted, postAnswer, html, skPic, openSketch, answerAsk, errText, meta, isLast, stateText, plus, files, drawing, openDraw, onSketch, reopenSketch, drag, pending, addFiles, dropFile, pickFiles, onDrop, onPaste, uploading, thumb, isImage, fmtSize, faceOn, greetText, tourOffer, startCoach, app, bg, colEl, greetEl, micOk, ttsOk, dictating, voiceOn, voiceState, micNote, toggleDictate, toggleVoice, voicePanel, voiceAnswer, voiceErr, toMini, relayout, shift, focus, mainEl, newChat, openChat, stop, toPage, toSettings, sideOpen, saveBox, connName, cmds, myId, cmdSel, cmdMenu, cmdHint, cmdDesc, cmdBusy, cmdErr, ownForm, pickCmd, fill, closeFill, putFilled, fillKey, saveAsPrompt, cardAgain, cardNo, cardOpen, doSave, copyAnswer, saveAnswer, copiedAnswers, MARK };
   },
   template: `
-  <div class="aic" :class="{ 'aic-ov': overlay || mini, 'aic-mn': mini, 'aic-voice': voiceOn, 'side-open': sideOpen, 'side-thin': room.thin && !overlay && !mini }">
+  <div class="aic" :class="{ 'aic-ov': overlay || mini, 'aic-mn': mini, 'aic-voice': voiceOn, 'side-open': sideOpen, 'side-thin': room.thin && !overlay && !mini, 'pv-on': lvShown, 'pv-big': lvShown && preview.big }" :style="lvShown && preview.width ? { '--pv-w': 'minmax(320px, ' + preview.width + 'px)' } : null">
     <Teleport to="body"><CommandsModal v-if="cmds.modal && cmds.owner === myId" @pick="c => pickCmd(c, true)" @close="cmds.modal = false" @own="cmds.modal = false; cmds.pending = 'new'; toSettings()" /></Teleport>
     <Teleport to="body"><DrawBoard v-if="drawing" :key="drawing.sketch && drawing.sketch.n || 0" :sketch="drawing.sketch" :ai="{ conn: cur.conn, model: cur.model }" @done="onSketch" @close="drawing = null" /></Teleport>
     <button v-if="!overlay && !mini" class="aic-sidebtn" type="button" :aria-expanded="String(sideOpen)" @click="sideOpen = !sideOpen"><span aria-hidden="true">☰</span> {{ t('aic.side') }}</button>
@@ -759,6 +809,7 @@ export default {
     <div v-show="!showRunPane" ref="mainEl" class="aic-main" :aria-hidden="dockMax ? 'true' : null" :class="{ dragging: drag }" @dragover.prevent="drag = true" @dragleave.self="drag = false" @drop.prevent="onDrop">
       <canvas v-if="!canvas" v-show="faceOn" ref="bg" class="aic-bg" aria-hidden="true"></canvas>
       <div v-if="!overlay && !mini && !inWindow" class="aic-room">
+        <button class="aic-rbtn" type="button" data-trinity="chat.preview" :class="{ on: preview.open }" :title="t('pv.toggle.title')" @click="togglePreview"><Icon name="pages" /> {{ t('pv.toggle') }}</button>
         <button class="aic-rbtn" type="button" data-trinity="chat.window" :title="t('win.as.title')" @click="chatWindow"><span aria-hidden="true">↗</span> {{ t('win.as') }}</button>
         <button class="aic-rbtn" type="button" data-trinity="chat.full" :class="{ on: room.full }" :title="t(room.full ? 'room.full.off' : 'room.full.on') + ' · ' + t('room.full.keys')" @click="setFull(!room.full)"><span aria-hidden="true">{{ room.full ? '⤡' : '⤢' }}</span> {{ t(room.full ? 'ue.full.off' : 'room.full') }}</button>
       </div>
@@ -841,6 +892,9 @@ export default {
           <p v-if="noPool" class="ptr-nopool" role="status"><b>{{ t('ptr.nopool.h') }}</b> {{ noPoolText }}</p>
           <div v-if="tourOffer" class="ew-ask" :class="{ waiting: app.awake }"><p>{{ t('ew.ask') }}</p><div><button class="btn primary" type="button" @click="startCoach">{{ t('ew.tour') }}</button><button class="btn" type="button" @click="app.tourOffer = false">{{ t('ew.later') }}</button></div></div>
           <div class="aic-comp" data-trinity="chat.input">
+            <div v-if="canvasAsk.ref && !overlay && !mini" class="aic-atts">
+              <span class="aic-chip aic-cvchip" :title="canvasAsk.ref.page"><span>{{ canvasAsk.ref.label }}</span><small>{{ canvasAsk.ref.page }}</small><button type="button" :aria-label="t('cvs.pick.drop')" @click="canvasAsk.drop && canvasAsk.drop()">✕</button></span>
+            </div>
             <div v-if="pending.length" class="aic-atts">
               <span v-for="(p, i) in pending" :key="i" class="aic-chip" :class="p.status">
                 <img v-if="p.url" :src="p.url" alt="">
@@ -871,7 +925,7 @@ export default {
               </template>
             </div>
             <small v-if="startPick.error" class="cmd-err" role="alert">{{ startPick.error }}</small>
-            <textarea ref="input" v-model="text" rows="1" class="aic-ta" @paste="onPaste" :placeholder="startPick.who ? t('aic.start.ph', { agent: startPick.who.startsWith('team:') ? (startPick.teams.find(w => 'team:' + w.id === startPick.who) || {}).name || startPick.who.slice(5) : startPick.who }) : cur.messages.length ? t('aic.ph.more') : t('aic.ph')" :aria-label="t('aic.ph')" @keydown="onKey" @input="grow"></textarea>
+            <textarea ref="input" v-model="text" rows="1" class="aic-ta" @paste="onPaste" :placeholder="canvasAsk.ref && !overlay && !mini ? t('cvs.chat.ph', { what: canvasAsk.ref.label }) : startPick.who ? t('aic.start.ph', { agent: startPick.who.startsWith('team:') ? (startPick.teams.find(w => 'team:' + w.id === startPick.who) || {}).name || startPick.who.slice(5) : startPick.who }) : cur.messages.length ? t('aic.ph.more') : t('aic.ph')" :aria-label="t('aic.ph')" @keydown="onKey" @input="grow"></textarea>
             <div class="aic-row">
               <div class="aic-plus">
                 <button class="aic-icon" type="button" data-trinity="chat.plus" :aria-expanded="String(plus)" aria-haspopup="menu" :aria-label="t('aic.plus')" :title="t('aic.plus')" @click="plus = !plus">
@@ -914,5 +968,6 @@ export default {
     </div>
     <ToolDock v-if="docked" />
     </div>
+    <LivePreview v-if="lvShown" />
   </div>`,
 };
